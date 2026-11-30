@@ -1,0 +1,22 @@
+# Dependencies
+/node_modules/
+
+# Build output (built on deploy with `yarn build`)
+/dist/
+
+# Environment files (only the example is committed)
+.env*
+!.env.example
+
+# IDE
+/.idea
+/.vscode
+
+# Yarn 4 (node-modules linker, no zero-installs)
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+.pnp.*
