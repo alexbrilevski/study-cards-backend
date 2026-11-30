@@ -1,0 +1,157 @@
+[
+  {
+    "_id": {
+      "$oid": "64a000000000000000000001"
+    },
+    "email": "admin@example.com",
+    "password": "$2b$10$E./mga9PMeIE947qspCt8et5m/.qW1chjtXB48xGwMybRuH5ekbBq",
+    "rememberMe": true,
+    "isAdmin": true,
+    "name": "Admin",
+    "verified": true,
+    "publicCardPacksCount": 8,
+    "token": "dev-token-1",
+    "tokenDeathTime": 4102444800000,
+    "avatar": "https://i.pravatar.cc/150?img=1",
+    "created": {
+      "$date": "2026-08-02T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-28T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64a000000000000000000002"
+    },
+    "email": "alice@example.com",
+    "password": "$2b$10$E./mga9PMeIE947qspCt8et5m/.qW1chjtXB48xGwMybRuH5ekbBq",
+    "rememberMe": true,
+    "isAdmin": false,
+    "name": "Alice",
+    "verified": true,
+    "publicCardPacksCount": 9,
+    "token": "dev-token-2",
+    "tokenDeathTime": 4102444800000,
+    "avatar": "https://i.pravatar.cc/150?img=5",
+    "created": {
+      "$date": "2026-08-03T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-28T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64a000000000000000000003"
+    },
+    "email": "bob@example.com",
+    "password": "$2b$10$E./mga9PMeIE947qspCt8et5m/.qW1chjtXB48xGwMybRuH5ekbBq",
+    "rememberMe": true,
+    "isAdmin": false,
+    "name": "Bob",
+    "verified": true,
+    "publicCardPacksCount": 9,
+    "token": "dev-token-3",
+    "tokenDeathTime": 4102444800000,
+    "avatar": "https://i.pravatar.cc/150?img=12",
+    "created": {
+      "$date": "2026-08-04T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-28T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64a000000000000000000004"
+    },
+    "email": "charlie@example.com",
+    "password": "$2b$10$E./mga9PMeIE947qspCt8et5m/.qW1chjtXB48xGwMybRuH5ekbBq",
+    "rememberMe": true,
+    "isAdmin": false,
+    "name": "Charlie",
+    "verified": false,
+    "publicCardPacksCount": 7,
+    "token": "dev-token-4",
+    "tokenDeathTime": 4102444800000,
+    "created": {
+      "$date": "2026-08-05T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-28T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64a000000000000000000005"
+    },
+    "email": "diana@example.com",
+    "password": "$2b$10$E./mga9PMeIE947qspCt8et5m/.qW1chjtXB48xGwMybRuH5ekbBq",
+    "rememberMe": true,
+    "isAdmin": false,
+    "name": "Diana",
+    "verified": true,
+    "publicCardPacksCount": 8,
+    "token": "dev-token-5",
+    "tokenDeathTime": 4102444800000,
+    "avatar": "https://i.pravatar.cc/150?img=9",
+    "created": {
+      "$date": "2026-08-06T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-28T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64a000000000000000000006"
+    },
+    "email": "eve@example.com",
+    "password": "$2b$10$E./mga9PMeIE947qspCt8et5m/.qW1chjtXB48xGwMybRuH5ekbBq",
+    "rememberMe": true,
+    "isAdmin": false,
+    "name": "eve@example.com",
+    "verified": false,
+    "publicCardPacksCount": 1,
+    "token": "dev-token-6",
+    "tokenDeathTime": 4102444800000,
+    "created": {
+      "$date": "2026-08-07T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-28T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64a000000000000000000007"
+    },
+    "email": "mallory@example.com",
+    "password": "$2b$10$E./mga9PMeIE947qspCt8et5m/.qW1chjtXB48xGwMybRuH5ekbBq",
+    "rememberMe": true,
+    "isAdmin": false,
+    "name": "Mallory",
+    "verified": true,
+    "publicCardPacksCount": 1,
+    "token": "dev-token-7",
+    "tokenDeathTime": 4102444800000,
+    "isBlocked": true,
+    "blockTime": 1727000000000,
+    "blockUserId": "64a000000000000000000001",
+    "blockReason": "spam packs",
+    "created": {
+      "$date": "2026-08-08T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-28T10:00:00.000Z"
+    },
+    "__v": 0
+  }
+]

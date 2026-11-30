@@ -1,0 +1,1203 @@
+[
+  {
+    "_id": {
+      "$oid": "64b000000000000000000001"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000002"
+    },
+    "user_name": "Alice",
+    "private": false,
+    "name": "JavaScript basics",
+    "path": "/def",
+    "grade": 3.29,
+    "shots": 31,
+    "cardsCount": 30,
+    "deckCover": "https://picsum.photos/seed/js/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-09-01T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-28T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000002"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000002"
+    },
+    "user_name": "Alice",
+    "private": false,
+    "name": "React hooks",
+    "path": "/def",
+    "grade": 2.75,
+    "shots": 11,
+    "cardsCount": 12,
+    "deckCover": "https://picsum.photos/seed/react/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-09-05T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-17T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000003"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000002"
+    },
+    "user_name": "Alice",
+    "private": true,
+    "name": "Alice private notes",
+    "path": "/def",
+    "grade": 0,
+    "shots": 0,
+    "cardsCount": 3,
+    "deckCover": "",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-09-10T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-18T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000004"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000003"
+    },
+    "user_name": "Bob",
+    "private": false,
+    "name": "English irregular verbs",
+    "path": "/def",
+    "grade": 3.4,
+    "shots": 42,
+    "cardsCount": 30,
+    "deckCover": "https://picsum.photos/seed/verbs/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-09-12T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-20T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000005"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000003"
+    },
+    "user_name": "Bob",
+    "private": false,
+    "name": "World capitals",
+    "path": "/def",
+    "grade": 3.47,
+    "shots": 70,
+    "cardsCount": 30,
+    "deckCover": "",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-09-20T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-21T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000006"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000001"
+    },
+    "user_name": "Admin",
+    "private": false,
+    "name": "TypeScript types",
+    "path": "/def",
+    "grade": 3.33,
+    "shots": 13,
+    "cardsCount": 15,
+    "deckCover": "https://picsum.photos/seed/ts/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-01T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-22T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000007"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000005"
+    },
+    "user_name": "Diana",
+    "private": false,
+    "name": "Empty pack",
+    "path": "/def",
+    "grade": 0,
+    "shots": 0,
+    "cardsCount": 0,
+    "deckCover": "",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-10T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-22T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000008"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000007"
+    },
+    "user_name": "Mallory",
+    "private": false,
+    "name": "Buy cheap stuff",
+    "path": "/def",
+    "grade": 0,
+    "shots": 0,
+    "cardsCount": 0,
+    "deckCover": "",
+    "type": "pack",
+    "rating": 0,
+    "isBlocked": true,
+    "created": {
+      "$date": "2026-09-25T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-23T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000009"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000002"
+    },
+    "user_name": "Alice",
+    "private": false,
+    "name": "CSS Flexbox & Grid",
+    "path": "/def",
+    "grade": 3.0,
+    "shots": 42,
+    "cardsCount": 14,
+    "deckCover": "https://picsum.photos/seed/css/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-09-03T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-28T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000010"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000002"
+    },
+    "user_name": "Alice",
+    "private": false,
+    "name": "Node.js essentials",
+    "path": "/def",
+    "grade": 3.8,
+    "shots": 16,
+    "cardsCount": 10,
+    "deckCover": "https://picsum.photos/seed/node/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-09-08T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-28T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000011"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000003"
+    },
+    "user_name": "Bob",
+    "private": false,
+    "name": "Spanish basics",
+    "path": "/def",
+    "grade": 3.35,
+    "shots": 84,
+    "cardsCount": 25,
+    "deckCover": "https://picsum.photos/seed/spanish/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-09-14T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-28T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000012"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000003"
+    },
+    "user_name": "Bob",
+    "private": false,
+    "name": "Chemical elements",
+    "path": "/def",
+    "grade": 2.79,
+    "shots": 50,
+    "cardsCount": 30,
+    "deckCover": "https://picsum.photos/seed/chem/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-09-16T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-28T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000013"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000003"
+    },
+    "user_name": "Bob",
+    "private": true,
+    "name": "Bob shopping list",
+    "path": "/def",
+    "grade": 0,
+    "shots": 0,
+    "cardsCount": 0,
+    "deckCover": "",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-09-18T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-25T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000014"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000005"
+    },
+    "user_name": "Diana",
+    "private": false,
+    "name": "Algorithms & Big-O",
+    "path": "/def",
+    "grade": 3.5,
+    "shots": 3,
+    "cardsCount": 16,
+    "deckCover": "https://picsum.photos/seed/algo/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-09-22T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-28T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000015"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000005"
+    },
+    "user_name": "Diana",
+    "private": false,
+    "name": "Git commands",
+    "path": "/def",
+    "grade": 2.92,
+    "shots": 24,
+    "cardsCount": 20,
+    "deckCover": "https://picsum.photos/seed/git/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-09-24T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-28T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000016"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000005"
+    },
+    "user_name": "Diana",
+    "private": false,
+    "name": "SQL basics",
+    "path": "/def",
+    "grade": 3.04,
+    "shots": 45,
+    "cardsCount": 18,
+    "deckCover": "https://picsum.photos/seed/sql/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-09-27T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-28T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000017"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000001"
+    },
+    "user_name": "Admin",
+    "private": false,
+    "name": "HTTP status codes",
+    "path": "/def",
+    "grade": 3.5,
+    "shots": 15,
+    "cardsCount": 22,
+    "deckCover": "https://picsum.photos/seed/http/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-09-29T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-28T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000018"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000001"
+    },
+    "user_name": "Admin",
+    "private": false,
+    "name": "Linux shell",
+    "path": "/def",
+    "grade": 3.29,
+    "shots": 60,
+    "cardsCount": 26,
+    "deckCover": "",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-02T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-27T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000019"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000004"
+    },
+    "user_name": "Charlie",
+    "private": false,
+    "name": "Math formulas",
+    "path": "/def",
+    "grade": 3.0,
+    "shots": 14,
+    "cardsCount": 12,
+    "deckCover": "https://picsum.photos/seed/math/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-04T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-27T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000020"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000004"
+    },
+    "user_name": "Charlie",
+    "private": false,
+    "name": "Music theory",
+    "path": "/def",
+    "grade": 3.56,
+    "shots": 18,
+    "cardsCount": 8,
+    "deckCover": "",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-06T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-27T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000021"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000002"
+    },
+    "user_name": "Alice",
+    "private": false,
+    "name": "Docker basics",
+    "path": "/def",
+    "grade": 3.57,
+    "shots": 23,
+    "cardsCount": 11,
+    "deckCover": "https://picsum.photos/seed/docker/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-08T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-28T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000022"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000003"
+    },
+    "user_name": "Bob",
+    "private": false,
+    "name": "Solar system planets",
+    "path": "/def",
+    "grade": 3.38,
+    "shots": 13,
+    "cardsCount": 9,
+    "deckCover": "https://picsum.photos/seed/planets/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-12T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-28T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000023"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000005"
+    },
+    "user_name": "Diana",
+    "private": true,
+    "name": "Diana drafts",
+    "path": "/def",
+    "grade": 0,
+    "shots": 0,
+    "cardsCount": 0,
+    "deckCover": "",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-14T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-28T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000024"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000001"
+    },
+    "user_name": "Admin",
+    "private": false,
+    "name": "Regex cheatsheet",
+    "path": "/def",
+    "grade": 3.33,
+    "shots": 23,
+    "cardsCount": 13,
+    "deckCover": "https://picsum.photos/seed/regex/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-15T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-31T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000025"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000002"
+    },
+    "user_name": "Alice",
+    "private": false,
+    "name": "Python basics",
+    "path": "/def",
+    "grade": 3.12,
+    "shots": 73,
+    "cardsCount": 24,
+    "deckCover": "https://picsum.photos/seed/python/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-16T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-30T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000026"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000002"
+    },
+    "user_name": "Alice",
+    "private": false,
+    "name": "Vue.js fundamentals",
+    "path": "/def",
+    "grade": 3.7,
+    "shots": 19,
+    "cardsCount": 5,
+    "deckCover": "https://picsum.photos/seed/vue/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-17T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-29T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000027"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000003"
+    },
+    "user_name": "Bob",
+    "private": false,
+    "name": "German numbers",
+    "path": "/def",
+    "grade": 3.08,
+    "shots": 81,
+    "cardsCount": 20,
+    "deckCover": "https://picsum.photos/seed/german/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-18T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-01T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000028"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000003"
+    },
+    "user_name": "Bob",
+    "private": false,
+    "name": "French greetings",
+    "path": "/def",
+    "grade": 3.88,
+    "shots": 24,
+    "cardsCount": 10,
+    "deckCover": "",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-18T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-31T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000029"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000004"
+    },
+    "user_name": "Charlie",
+    "private": false,
+    "name": "Multiplication table 6-9",
+    "path": "/def",
+    "grade": 2.92,
+    "shots": 64,
+    "cardsCount": 30,
+    "deckCover": "https://picsum.photos/seed/mult/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-19T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-04T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000030"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000004"
+    },
+    "user_name": "Charlie",
+    "private": false,
+    "name": "Roman numerals",
+    "path": "/def",
+    "grade": 3.58,
+    "shots": 56,
+    "cardsCount": 25,
+    "deckCover": "https://picsum.photos/seed/roman/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-20T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-04T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000031"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000004"
+    },
+    "user_name": "Charlie",
+    "private": false,
+    "name": "World history dates",
+    "path": "/def",
+    "grade": 3.6,
+    "shots": 14,
+    "cardsCount": 15,
+    "deckCover": "https://picsum.photos/seed/history/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-21T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-06T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000032"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000005"
+    },
+    "user_name": "Diana",
+    "private": false,
+    "name": "Design patterns",
+    "path": "/def",
+    "grade": 4.75,
+    "shots": 17,
+    "cardsCount": 12,
+    "deckCover": "https://picsum.photos/seed/patterns/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-22T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-05T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000033"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000005"
+    },
+    "user_name": "Diana",
+    "private": false,
+    "name": "Networking & OSI model",
+    "path": "/def",
+    "grade": 3.06,
+    "shots": 25,
+    "cardsCount": 9,
+    "deckCover": "https://picsum.photos/seed/network/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-23T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-05T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000034"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000005"
+    },
+    "user_name": "Diana",
+    "private": false,
+    "name": "Data structures",
+    "path": "/def",
+    "grade": 3.7,
+    "shots": 38,
+    "cardsCount": 14,
+    "deckCover": "https://picsum.photos/seed/ds/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-24T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-05T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000035"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000001"
+    },
+    "user_name": "Admin",
+    "private": false,
+    "name": "VS Code shortcuts",
+    "path": "/def",
+    "grade": 3.15,
+    "shots": 44,
+    "cardsCount": 16,
+    "deckCover": "https://picsum.photos/seed/vscode/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-25T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-10T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000036"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000001"
+    },
+    "user_name": "Admin",
+    "private": false,
+    "name": "MongoDB queries",
+    "path": "/def",
+    "grade": 3.47,
+    "shots": 61,
+    "cardsCount": 18,
+    "deckCover": "https://picsum.photos/seed/mongo/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-26T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-09T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000037"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000001"
+    },
+    "user_name": "Admin",
+    "private": false,
+    "name": "Web security basics",
+    "path": "/def",
+    "grade": 3.88,
+    "shots": 6,
+    "cardsCount": 7,
+    "deckCover": "https://picsum.photos/seed/security/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-27T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-09T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000038"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000006"
+    },
+    "user_name": "eve@example.com",
+    "private": false,
+    "name": "Japanese hiragana",
+    "path": "/def",
+    "grade": 0,
+    "shots": 0,
+    "cardsCount": 30,
+    "deckCover": "https://picsum.photos/seed/japan/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-28T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-11T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000039"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000002"
+    },
+    "user_name": "Alice",
+    "private": false,
+    "name": "Greek alphabet",
+    "path": "/def",
+    "grade": 3.12,
+    "shots": 12,
+    "cardsCount": 24,
+    "deckCover": "https://picsum.photos/seed/greek/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-29T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-12T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000040"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000003"
+    },
+    "user_name": "Bob",
+    "private": false,
+    "name": "US state capitals",
+    "path": "/def",
+    "grade": 3.35,
+    "shots": 83,
+    "cardsCount": 30,
+    "deckCover": "https://picsum.photos/seed/usa/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-10-30T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-12T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000041"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000004"
+    },
+    "user_name": "Charlie",
+    "private": false,
+    "name": "Physics constants",
+    "path": "/def",
+    "grade": 5.0,
+    "shots": 4,
+    "cardsCount": 10,
+    "deckCover": "https://picsum.photos/seed/physics/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-11-01T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-14T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000042"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000005"
+    },
+    "user_name": "Diana",
+    "private": false,
+    "name": "Kubernetes basics",
+    "path": "/def",
+    "grade": 1.5,
+    "shots": 3,
+    "cardsCount": 6,
+    "deckCover": "https://picsum.photos/seed/k8s/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-11-02T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-17T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000043"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000002"
+    },
+    "user_name": "Alice",
+    "private": false,
+    "name": "Morse code",
+    "path": "/def",
+    "grade": 2.55,
+    "shots": 34,
+    "cardsCount": 26,
+    "deckCover": "",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-11-03T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-17T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000044"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000003"
+    },
+    "user_name": "Bob",
+    "private": false,
+    "name": "Animal sounds",
+    "path": "/def",
+    "grade": 5.0,
+    "shots": 5,
+    "cardsCount": 4,
+    "deckCover": "https://picsum.photos/seed/animals/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-11-04T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-17T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000045"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000005"
+    },
+    "user_name": "Diana",
+    "private": true,
+    "name": "Interview prep",
+    "path": "/def",
+    "grade": 0,
+    "shots": 0,
+    "cardsCount": 2,
+    "deckCover": "",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-11-05T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-15T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000046"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000001"
+    },
+    "user_name": "Admin",
+    "private": false,
+    "name": "Coming soon",
+    "path": "/def",
+    "grade": 0,
+    "shots": 0,
+    "cardsCount": 0,
+    "deckCover": "",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-11-06T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-06T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000047"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000004"
+    },
+    "user_name": "Charlie",
+    "private": false,
+    "name": "Binary & hex",
+    "path": "/def",
+    "grade": 3.06,
+    "shots": 70,
+    "cardsCount": 20,
+    "deckCover": "https://picsum.photos/seed/binary/300/200",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-11-07T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-21T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64b000000000000000000048"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000006"
+    },
+    "user_name": "eve@example.com",
+    "private": true,
+    "name": "Eve scratchpad",
+    "path": "/def",
+    "grade": 0,
+    "shots": 0,
+    "cardsCount": 1,
+    "deckCover": "",
+    "type": "pack",
+    "rating": 0,
+    "created": {
+      "$date": "2026-11-08T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-11-14T10:00:00.000Z"
+    },
+    "__v": 0
+  }
+]

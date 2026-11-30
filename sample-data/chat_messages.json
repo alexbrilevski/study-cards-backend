@@ -1,0 +1,115 @@
+[
+  {
+    "_id": {
+      "$oid": "64e000000000000000000001"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000001"
+    },
+    "user_name": "Admin",
+    "isAdmin": true,
+    "avatar": "https://i.pravatar.cc/150?img=1",
+    "message": "Welcome to the Study Cards chat!",
+    "created": {
+      "$date": "2026-10-20T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-20T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64e000000000000000000002"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000002"
+    },
+    "user_name": "Alice",
+    "isAdmin": false,
+    "avatar": "https://i.pravatar.cc/150?img=5",
+    "message": "Hi everyone, just published a React hooks pack",
+    "created": {
+      "$date": "2026-10-21T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-21T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64e000000000000000000003"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000003"
+    },
+    "user_name": "Bob",
+    "isAdmin": false,
+    "avatar": "https://i.pravatar.cc/150?img=12",
+    "message": "Nice, I'll check it out",
+    "created": {
+      "$date": "2026-10-21T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-21T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64e000000000000000000004"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000005"
+    },
+    "user_name": "Diana",
+    "isAdmin": false,
+    "avatar": "https://i.pravatar.cc/150?img=9",
+    "message": "Does anyone have a pack for Spanish?",
+    "created": {
+      "$date": "2026-10-22T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-22T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64e000000000000000000005"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000004"
+    },
+    "user_name": "Charlie",
+    "isAdmin": false,
+    "message": "Not yet, maybe I'll make one",
+    "created": {
+      "$date": "2026-10-23T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-23T10:00:00.000Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "64e000000000000000000006"
+    },
+    "user_id": {
+      "$oid": "64a000000000000000000001"
+    },
+    "user_name": "Admin",
+    "isAdmin": true,
+    "avatar": "https://i.pravatar.cc/150?img=1",
+    "message": "Reminder: be kind in the chat",
+    "created": {
+      "$date": "2026-10-25T10:00:00.000Z"
+    },
+    "updated": {
+      "$date": "2026-10-25T10:00:00.000Z"
+    },
+    "__v": 0
+  }
+]
