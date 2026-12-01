@@ -12,7 +12,9 @@
     "build": "tsc",
     "watch": "tsc -w",
     "typecheck": "tsc --noEmit",
-    "clean": "node -e \"require('fs').rmSync('dist', {recursive: true, force: true})\""
+    "clean": "node -e \"require('fs').rmSync('dist', {recursive: true, force: true})\"",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "bcrypt": "^4.0.1",
@@ -32,7 +34,13 @@
     "@types/node": "^13.9.0",
     "@types/nodemailer": "^6.4.0",
     "@types/socket.io": "^2.1.11",
-    "typescript": "^3.8.3"
+    "@types/supertest": "^7.2.1",
+    "mongodb-memory-server": "^11.4.0",
+    "socket.io-client": "^2.3.0",
+    "supertest": "^7.3.2",
+    "typescript": "^3.8.3",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   },
   "packageManager": "yarn@4.17.1",
   "dependenciesMeta": {

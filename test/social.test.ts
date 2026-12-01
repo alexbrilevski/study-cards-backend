@@ -1,0 +1,120 @@
+import {afterAll, beforeAll, beforeEach, describe, expect, it} from "vitest";
+import {API, connectDb, cookie, disconnectDb, ids, keys, resetDb, startServer, tokens} from "./helpers";
+
+const USER_LIST_FIELDS = [
+    "maxPublicCardPacksCount", "minPublicCardPacksCount", "page", "pageCount", "token", "tokenDeathTime", "users",
+    "usersTotalCount",
+];
+const PUBLIC_USER_FIELDS = ["_id", "created", "email", "isAdmin", "name", "publicCardPacksCount", "updated", "verified"];
+
+const {api} = startServer();
+
+const getUsers = (query: string, token = tokens.alice) => api().get(`${API}/social/users${query}`).set(cookie(token));
+const userIds = (body: any) => body.users.map((u: any) => u._id).sort();
+
+beforeAll(() => connectDb("social"));
+afterAll(() => disconnectDb());
+beforeEach(() => resetDb());
+
+describe("GET /social/users", () => {
+    it("lists non-blocked users without secrets", async () => {
+        const res = await getUsers("");
+
+        expect(res.status).toBe(200);
+        expect(keys(res.body)).toEqual(USER_LIST_FIELDS);
+        res.body.users.forEach((user: object) => expect(keys(user)).toEqual(PUBLIC_USER_FIELDS));
+        expect(userIds(res.body)).toEqual([ids.admin, ids.alice, ids.bob]);
+        expect(res.body).toMatchObject({
+            usersTotalCount: 3, page: 1, pageCount: 4, minPublicCardPacksCount: 0, maxPublicCardPacksCount: 1,
+        });
+    });
+
+    it("sorts by the last update, oldest first, by default (existing behavior)", async () => {
+        // Every authenticated request updates the user, so the requesting user comes last.
+        const res = await getUsers("");
+        expect(res.body.users[res.body.users.length - 1]._id).toBe(ids.alice);
+    });
+
+    it("sorts by a field, searches by name and paginates", async () => {
+        const sorted = await getUsers("?sortUsers=1publicCardPacksCount&pageCount=1");
+        expect(sorted.body.users.map((u: any) => u._id)).toEqual([ids.admin]);
+        expect(sorted.body.usersTotalCount).toBe(3);
+
+        expect(userIds((await getUsers("?userName=BO")).body)).toEqual([ids.bob]);
+        expect((await getUsers("?userName=(")).status).toBe(200);
+        expect((await getUsers("?pageCount=1000")).body.pageCount).toBe(50);
+    });
+
+    it("shows blocked users only to admins", async () => {
+        expect(userIds((await getUsers("?block=1")).body)).not.toContain(ids.mallory);
+        expect(userIds((await getUsers("?block=1", tokens.admin)).body)).toContain(ids.mallory);
+    });
+});
+
+describe("GET /social/user", () => {
+    it("returns one user without secrets", async () => {
+        const res = await api().get(`${API}/social/user?id=${ids.bob}`).set(cookie(tokens.alice));
+
+        expect(res.status).toBe(200);
+        expect(keys(res.body)).toEqual(["token", "tokenDeathTime", "user"]);
+        expect(keys(res.body.user)).toEqual(PUBLIC_USER_FIELDS);
+        expect(res.body.user.name).toBe("Bob");
+    });
+
+    it("rejects missing, unknown and non-string ids", async () => {
+        const get = (query: string) => api().get(`${API}/social/user${query}`).set(cookie(tokens.alice));
+        expect((await get("")).status).toBe(400);
+        expect((await get("?id=6a00000000000000000000ff")).status).toBe(400);
+        expect((await get("?id[$ne]=x")).status).toBe(400);
+    });
+});
+
+describe("general chat messages", () => {
+    it("posts and lists messages, newest first", async () => {
+        const post = (message: string) => api().post(`${API}/social/general/message`).set(cookie(tokens.alice)).send({message});
+        const first = await post("hello");
+        await post("  second  ");
+
+        expect(first.status).toBe(201);
+        expect(keys(first.body)).toEqual(["newGeneralChatMessage", "success", "token", "tokenDeathTime"]);
+        expect(first.body.newGeneralChatMessage).toMatchObject({message: "hello", user_id: ids.alice, user_name: "Alice"});
+
+        const res = await api().get(`${API}/social/general/message`).set(cookie(tokens.alice));
+        expect(res.status).toBe(200);
+        expect(res.body.generalChatMessages.map((m: any) => m.message)).toEqual(["second", "hello"]);
+    });
+
+    it("rejects empty, too long and non-string messages", async () => {
+        const post = (message: unknown) => api().post(`${API}/social/general/message`).set(cookie(tokens.alice)).send({message});
+        expect((await post("   ")).status).toBe(400);
+        expect((await post("x".repeat(1001))).status).toBe(400);
+        expect((await post({$gt: ""})).status).toBe(400);
+    });
+});
+
+describe("other routes", () => {
+    it("answers /ping with the time difference", async () => {
+        const frontTime = Date.now() - 50;
+        const res = await api().get(`${API}/ping?frontTime=${frontTime}`);
+
+        expect(res.status).toBe(200);
+        expect(res.body.frontTime).toBe(frontTime);
+        expect(res.body.ping).toBeGreaterThanOrEqual(50);
+        expect((await api().get(`${API}/ping`)).body).toMatchObject({ping: null, frontTime: null});
+    });
+
+    it("returns 404 without echoing the request", async () => {
+        const res = await api().post(`${API}/unknown?secret=1`).send({password: "secret"});
+        expect(res.status).toBe(404);
+        expect(res.body).toEqual({error: "Not found", method: "POST", path: `${API}/unknown`});
+    });
+
+    it("allows credentialed CORS requests only from allowed origins", async () => {
+        const local = await api().get(`${API}/ping`).set("Origin", "http://localhost:5173");
+        const evil = await api().get(`${API}/ping`).set("Origin", "https://evil.example");
+
+        expect(local.headers["access-control-allow-origin"]).toBe("http://localhost:5173");
+        expect(local.headers["access-control-allow-credentials"]).toBe("true");
+        expect(evil.headers["access-control-allow-origin"]).toBeUndefined();
+    });
+});
