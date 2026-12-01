@@ -1,17 +1,9 @@
 import express from "express";
 import http from "http";
-import socketIo from "socket.io";
+import {Server} from "socket.io";
 import {appUse, isAllowedOrigin} from "./app";
 import {routes} from "./routes";
 import {authenticateSocket, onConnect} from "./features/social/chat";
-
-const toOrigin = (url: string): string => {
-    try {
-        return new URL(url).origin;
-    } catch {
-        return url;
-    }
-};
 
 // Creates the HTTP server with the API and the chat. It does not connect to MongoDB or start listening.
 export const createServer = () => {
@@ -21,11 +13,15 @@ export const createServer = () => {
     routes(app);
 
     const server = http.createServer(app);
-    const socketServer = socketIo(server, {
-        // socket.io v2 accepts a function here, but its type definitions only allow strings.
-        // It passes the Origin header, the Referer header (a full URL), or "*" when neither is present.
-        origins: ((origin: string, callback: (error: string | null, success: boolean) => void) =>
-            callback(null, isAllowedOrigin(origin === "*" ? undefined : toOrigin(origin)))) as any,
+    const socketServer = new Server(server, {
+        // CORS headers for the HTTP long-polling transport.
+        cors: {
+            credentials: true,
+            origin: (origin, callback) => callback(null, isAllowedOrigin(origin)),
+        },
+        // CORS does not apply to WebSocket connections, so the origin is checked for every connection here.
+        // Otherwise another site could open a chat connection with a visitor's session cookie.
+        allowRequest: (req, callback) => callback(null, isAllowedOrigin(req.headers.origin)),
     });
 
     socketServer.use(authenticateSocket);

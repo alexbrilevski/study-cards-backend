@@ -1,34 +1,30 @@
 import {AddressInfo} from "net";
 import {afterAll, beforeAll, beforeEach, describe, expect, it} from "vitest";
-import io from "socket.io-client";
+import {io, Socket as Client, ManagerOptions, SocketOptions} from "socket.io-client";
 import {connectDb, disconnectDb, ids, resetDb, startServer, tokens} from "./helpers";
 import {messages, MAX_MESSAGES} from "../src/features/social/chat";
-
-type Client = ReturnType<typeof io>;
 
 const {server, socketServer} = startServer();
 let url: string;
 const clients: Client[] = [];
 
-const connect = (token?: string, query: Record<string, string> = {}): Client => {
-    const client = io(url, {
-        forceNew: true,
-        reconnection: false,
-        transports: ["websocket"],
-        query: token ? {token, ...query} : query,
-    });
+const open = (options: Partial<ManagerOptions & SocketOptions> = {}): Client => {
+    const client = io(url, {forceNew: true, reconnection: false, transports: ["websocket"], ...options});
     clients.push(client);
     return client;
 };
 
+// Connects with the token in the auth handshake field, like a socket.io v4 browser client would.
+const connect = (token?: string) => open(token ? {auth: {token}} : {});
+
 const connected = (client: Client) => new Promise<void>((resolve, reject) => {
     client.on("connect", () => resolve());
-    client.on("error", (e: unknown) => reject(new Error(String(e))));
+    client.on("connect_error", e => reject(e));
 });
 
 const rejected = (client: Client) => new Promise<string>((resolve, reject) => {
     client.on("connect", () => reject(new Error("connected")));
-    client.on("error", (e: unknown) => resolve(String(e)));
+    client.on("connect_error", e => resolve(e.message));
 });
 
 const emit = <T>(client: Client, event: string, arg: unknown) =>
@@ -59,8 +55,26 @@ describe("socket chat", () => {
         expect(await rejected(connect("unknown-token"))).toContain("You are not authorized");
     });
 
+    it("accepts the token from the auth field, the query string or the cookie", async () => {
+        await connected(connect(tokens.alice));
+        await connected(open({query: {token: tokens.alice}}));
+        await connected(open({extraHeaders: {cookie: `token=${tokens.alice}`}}));
+    });
+
+    it("rejects connections from other origins", async () => {
+        const local = connected(open({auth: {token: tokens.alice}, extraHeaders: {origin: "http://localhost:5173"}}));
+        const evil = rejected(open({auth: {token: tokens.alice}, extraHeaders: {origin: "https://evil.example"}}));
+        const evilPolling = rejected(open({
+            auth: {token: tokens.alice}, extraHeaders: {origin: "https://evil.example"}, transports: ["polling"],
+        }));
+
+        await local;
+        expect(await evil).toBe("websocket error");
+        expect(await evilPolling).toBe("xhr poll error");
+    });
+
     it("broadcasts messages with the identity from the database", async () => {
-        const alice = connect(tokens.alice, {_id: "spoofed", name: "Spoofed"});
+        const alice = open({auth: {token: tokens.alice}, query: {_id: "spoofed", name: "Spoofed"}});
         const bob = connect(tokens.bob);
         await Promise.all([connected(alice), connected(bob)]);
 
