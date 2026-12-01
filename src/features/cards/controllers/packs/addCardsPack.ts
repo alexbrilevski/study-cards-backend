@@ -44,14 +44,14 @@ export const addCardsPack = async (req: Request, res: Response, user: IUser) => 
             updated: new Date(),
         })
             .then((newCardsPack: ICardsPack) => {
-                CardsPack.count({user_id: user._id, private: false})
+                CardsPack.countDocuments({user_id: user._id, private: false})
                     .exec()
                     .then(cardPacksTotalCount => {
 
                         User.findByIdAndUpdate(
                             user._id,
                             {publicCardPacksCount: cardPacksTotalCount},
-                            {new: true}
+                            {returnDocument: "after"}
                         )
                             .exec()
                             .then((updatedUser: IUser | null) => {

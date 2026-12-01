@@ -30,14 +30,14 @@ export const deleteCard = async (req: Request, res: Response, user: IUser) => {
                             Grade.deleteMany({card_id: card._id}).exec()
                                 .catch(e => console.error("[deleteCard] grade cleanup failed", e));
 
-                            Card.count({cardsPack_id: card.cardsPack_id})
+                            Card.countDocuments({cardsPack_id: card.cardsPack_id})
                                 .exec()
                                 .then(cardsTotalCount => {
 
                                     CardsPack.findByIdAndUpdate(
                                         card.cardsPack_id,
                                         {cardsCount: cardsTotalCount},
-                                        {new: true}
+                                        {returnDocument: "after"}
                                     )
                                         .exec()
                                         .then((updatedCardsPack: ICardsPack | null) => {

@@ -47,7 +47,7 @@ export const getUsers = async (req: Request, res: Response, user: IUser) => {
                         .exec()
                         .then(users => {
 
-                            User.count(findBase)
+                            User.countDocuments(findBase)
                                 .exec()
                                 .then(usersTotalCount => {
                                     if (pageCountF * (pageF - 1) > usersTotalCount) pageF = 1;

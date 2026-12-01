@@ -27,7 +27,7 @@ export const getCardPacks = async (req: Request, res: Response, user: IUser) => 
         const maxF = packMax ? packMax.cardsCount : minF;
 
         const sortName = sortPacksF.length > 2 ? sortPacksF.slice(1) : "";
-        const sort = sortName ? {[sortName]: sortPacksF[0] === "0" ? -1 : 1} : {updated: -1};
+        const sort: Record<string, 1 | -1> = sortName ? {[sortName]: sortPacksF[0] === "0" ? -1 : 1} : {updated: -1};
 
         const isOwnPacks = !!user_idF && user._id.equals(user_idF);
         const filter = {

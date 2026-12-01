@@ -4,12 +4,7 @@ import {createServer} from "./server";
 
 const {server} = createServer();
 
-mongoose.connect(MONGO_DB_URI, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-    useFindAndModify: false,
-    useCreateIndex: true,
-})
+mongoose.connect(MONGO_DB_URI)
     .then(() => {
         console.log("MongoDB connected");
         server.listen(PORT, () => console.log(`Study cards backend listening on port ${PORT}`));

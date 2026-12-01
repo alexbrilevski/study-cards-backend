@@ -49,12 +49,7 @@ let passwordHash: string;
 // Connects mongoose to a database of the shared in-memory server. Use one database name per test file.
 export const connectDb = async (dbName: string) => {
     const uri = inject("mongoUri").replace(/\/?$/, "/") + dbName;
-    await mongoose.connect(uri, {
-        useNewUrlParser: true,
-        useUnifiedTopology: true,
-        useFindAndModify: false,
-        useCreateIndex: true,
-    } as any);
+    await mongoose.connect(uri);
     // Make sure unique indexes exist before tests rely on them.
     await Promise.all([User, CardsPack, Card, Grade, GeneralChatMessage].map(model => model.init()));
 };

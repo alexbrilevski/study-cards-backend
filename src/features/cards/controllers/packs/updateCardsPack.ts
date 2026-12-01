@@ -44,7 +44,7 @@ export const updateCardsPack = async (req: Request, res: Response, user: IUser) 
                         shots: shotsF || oldCardsPack.shots,
                         deckCover: cardsPack.deckCover === undefined ? oldCardsPack.deckCover : cardsPack.deckCover,
                     },
-                    {new: true}
+                    {returnDocument: "after"}
                 )
                     .exec()
                     .then((updatedCardsPack: ICardsPack | null) => {

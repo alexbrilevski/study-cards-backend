@@ -58,14 +58,14 @@ export const addCard = async (req: Request, res: Response, user: IUser) => {
                 })
                     .then((newCard: ICard) => {
 
-                        Card.count({cardsPack_id: cardsPack_idF})
+                        Card.countDocuments({cardsPack_id: cardsPack_idF})
                             .exec()
                             .then(cardsTotalCount => {
 
                                 CardsPack.findByIdAndUpdate(
                                     cardsPack_idF,
                                     {cardsCount: cardsTotalCount},
-                                    {new: true}
+                                    {returnDocument: "after"}
                                 )
                                     .exec()
                                     .then((updatedCardsPack: ICardsPack | null) => {

@@ -57,7 +57,7 @@ export const updateCard = async (req: Request, res: Response, user: IUser) => {
                     Card.findByIdAndUpdate(
                         cardId,
                         update,
-                        {new: true}
+                        {returnDocument: "after"}
                     )
                         .exec()
                         .then((updatedCard: ICard | null) => {

@@ -19,7 +19,7 @@ export const findUserBySessionToken = async (token: string): Promise<IUser | nul
     return User.findByIdAndUpdate(
         user._id,
         {tokenDeathTime: tokenDeathTimeFor(user.rememberMe)},
-        {new: true}
+        {returnDocument: "after"}
     ).exec();
 };
 

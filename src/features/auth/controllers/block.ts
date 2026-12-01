@@ -31,9 +31,9 @@ export const block = async (req: Request, res: Response, user: IUser) => {
         userToBlock.isBlocked = true;
         await userToBlock.save();
 
-        const {nModified} = await CardsPack.updateMany({user_id: userToBlock._id}, {isBlocked: true}).exec();
+        const {modifiedCount} = await CardsPack.updateMany({user_id: userToBlock._id}, {isBlocked: true}).exec();
 
-        resCookie(res, user).status(200).json({user: "blocked", blockedCardPacksCount: nModified});
+        resCookie(res, user).status(200).json({user: "blocked", blockedCardPacksCount: modifiedCount});
     } catch (e) {
         status500(res, e, user, "block");
     }

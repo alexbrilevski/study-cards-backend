@@ -25,7 +25,7 @@ export const logIn = async (req: Request, res: Response) => {
         const loggedInUser: IUser | null = await User.findByIdAndUpdate(
             user._id,
             {token, tokenDeathTime, rememberMe},
-            {new: true}
+            {returnDocument: "after"}
         ).exec();
 
         if (!loggedInUser) sendServerError(res, new Error("User was not updated"), "logIn");

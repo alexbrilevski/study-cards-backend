@@ -20,7 +20,7 @@ export const updateUser = async (req: Request, res: Response, user: IUser) => {
                 name: name || user.name,
                 avatar: avatar || user.avatar,
             },
-            {new: true}
+            {returnDocument: "after"}
         ).exec();
 
         if (!updatedUser) status500(res, new Error("User was not updated"), user, "updateUser");

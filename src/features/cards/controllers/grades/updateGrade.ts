@@ -58,7 +58,7 @@ export const updateGrade = async (req: Request, res: Response, user: IUser) => {
                                         grade: newGradeF,
                                         shots: newShotsF,
                                     },
-                                    {new: true}
+                                    {returnDocument: "after"}
                                 )
                                     .exec()
                                     .then((updatedGrade: IGrade | null) => {
