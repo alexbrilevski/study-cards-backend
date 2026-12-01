@@ -335,7 +335,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/node@npm:^22":
+"@types/node@npm:^22.20.7":
   version: 22.20.7
   resolution: "@types/node@npm:22.20.7"
   dependencies:
@@ -344,12 +344,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/nodemailer@npm:^6.4.0":
-  version: 6.4.0
-  resolution: "@types/nodemailer@npm:6.4.0"
+"@types/nodemailer@npm:^8.0.2":
+  version: 8.0.2
+  resolution: "@types/nodemailer@npm:8.0.2"
   dependencies:
     "@types/node": "npm:*"
-  checksum: 10c0/c1d6fb93ceae8bf5cf7bd14cac2a3490a56968e5d22e1a73825cdbb02e4213454e0d138a87a33f9ce25cf265be3cf8983dcbb0bab1973b48481173f413b21ef5
+  checksum: 10c0/1ad3f83ac130cf9af65ce9eb7985b08b27b4723316c2be621522effc31c63d7d2d76880815490499fbe8b1aff3da889d24b54b3db892526d1166b12702404ff0
   languageName: node
   linkType: hard
 
@@ -745,13 +745,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cookie-parser@npm:^1.4.5":
-  version: 1.4.5
-  resolution: "cookie-parser@npm:1.4.5"
+"cookie-parser@npm:^1.4.7":
+  version: 1.4.7
+  resolution: "cookie-parser@npm:1.4.7"
   dependencies:
-    cookie: "npm:0.4.0"
+    cookie: "npm:0.7.2"
     cookie-signature: "npm:1.0.6"
-  checksum: 10c0/18bef74f90f0151024440faa9e6e82f8022a6668e3975d0aec21e973d91278b590ebdd7783d65877080a37d3b5256313486e1a2b5117272cd33c977a81f4a565
+  checksum: 10c0/46bef553de409031b69a6074ce512d131a98e4fa12612669f1a9c3dd98d56897a31db86a3f4338d4a3a895c6f8d5cfd6fa4d99cdf588e0e8eda655efc3f384dc
   languageName: node
   linkType: hard
 
@@ -769,14 +769,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cookie@npm:0.4.0":
-  version: 0.4.0
-  resolution: "cookie@npm:0.4.0"
-  checksum: 10c0/71508a1c8a4e97bb88f42635542ef24ebe7e713f82573ac61e9b289616334d14bfb28210d7979d9ada24b0254f5fb563af938cac13bc8c0c3f60f47a2257f791
-  languageName: node
-  linkType: hard
-
-"cookie@npm:^0.7.1, cookie@npm:~0.7.2":
+"cookie@npm:0.7.2, cookie@npm:^0.7.1, cookie@npm:~0.7.2":
   version: 0.7.2
   resolution: "cookie@npm:0.7.2"
   checksum: 10c0/9596e8ccdbf1a3a88ae02cf5ee80c1c50959423e1022e4e60b91dd87c622af1da309253d8abdb258fb5e3eacb4f08e579dc58b4897b8087574eee0fd35dfa5d2
@@ -790,17 +783,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cors@npm:^2.8.5":
-  version: 2.8.5
-  resolution: "cors@npm:2.8.5"
-  dependencies:
-    object-assign: "npm:^4"
-    vary: "npm:^1"
-  checksum: 10c0/373702b7999409922da80de4a61938aabba6929aea5b6fd9096fefb9e8342f626c0ebd7507b0e8b0b311380744cc985f27edebc0a26e0ddb784b54e1085de761
-  languageName: node
-  linkType: hard
-
-"cors@npm:~2.8.5":
+"cors@npm:^2.8.6, cors@npm:~2.8.5":
   version: 2.8.6
   resolution: "cors@npm:2.8.6"
   dependencies:
@@ -1805,10 +1788,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"nodemailer@npm:^6.4.6":
-  version: 6.4.11
-  resolution: "nodemailer@npm:6.4.11"
-  checksum: 10c0/e4598485ee65358c6cb6bf6b3af351086f7d42656227070515891f4a184a86ffa58f82692aba1af29406fa318fd786af68596101fed76c1da4281af40644c84c
+"nodemailer@npm:^10.6.2":
+  version: 10.6.2
+  resolution: "nodemailer@npm:10.6.2"
+  checksum: 10c0/10fa68112e6095e76da2591c46ee9af0011004cdd992502d4d31033973709a1049146c4257306911aafbbada52c91540c415d5cce191a8f5ebee028d6a88087d
   languageName: node
   linkType: hard
 
@@ -2289,16 +2272,16 @@ __metadata:
     "@types/cookie-parser": "npm:^1.4.10"
     "@types/cors": "npm:^2.8.19"
     "@types/express": "npm:^5.0.6"
-    "@types/node": "npm:^22"
-    "@types/nodemailer": "npm:^6.4.0"
+    "@types/node": "npm:^22.20.7"
+    "@types/nodemailer": "npm:^8.0.2"
     "@types/supertest": "npm:^7.2.1"
     bcrypt: "npm:^6.0.0"
-    cookie-parser: "npm:^1.4.5"
-    cors: "npm:^2.8.5"
+    cookie-parser: "npm:^1.4.7"
+    cors: "npm:^2.8.6"
     express: "npm:^5.3.0"
     mongodb-memory-server: "npm:^11.4.0"
     mongoose: "npm:^9.13.1"
-    nodemailer: "npm:^6.4.6"
+    nodemailer: "npm:^10.6.2"
     socket.io: "npm:^4.8.4"
     socket.io-client: "npm:^4.8.4"
     supertest: "npm:^7.3.2"

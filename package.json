@@ -18,11 +18,11 @@
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
-    "cookie-parser": "^1.4.5",
-    "cors": "^2.8.5",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
     "express": "^5.3.0",
     "mongoose": "^9.13.1",
-    "nodemailer": "^6.4.6",
+    "nodemailer": "^10.6.2",
     "socket.io": "^4.8.4"
   },
   "devDependencies": {
@@ -30,8 +30,8 @@
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
-    "@types/node": "^22",
-    "@types/nodemailer": "^6.4.0",
+    "@types/node": "^22.20.7",
+    "@types/nodemailer": "^8.0.2",
     "@types/supertest": "^7.2.1",
     "mongodb-memory-server": "^11.4.0",
     "socket.io-client": "^4.8.4",
