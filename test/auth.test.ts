@@ -87,6 +87,11 @@ describe("POST /auth/login", () => {
         expect(JSON.stringify(wrongPassword.body)).not.toContain("wrong-pass");
     });
 
+    it("rejects a request without a body", async () => {
+        expect((await api().post(`${API}/auth/login`)).status).toBe(400);
+        expect((await api().post(`${API}/auth/forgot`)).status).toBe(400);
+    });
+
     it("rejects non-string credentials", async () => {
         const res = await api().post(`${API}/auth/login`)
             .send({email: {$ne: null}, password: ["12345678", "1", "1", "1", "1", "1", "1", "1"]});
