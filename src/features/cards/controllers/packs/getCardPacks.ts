@@ -1,6 +1,8 @@
 import {Request, Response} from "express";
+import mongoose from "mongoose";
 import CardsPack from "../../models/cardsPack";
 import {authUser, tokenFields} from "../../../auth/helpers/authenticate";
+import {minMax} from "../../../../shared/minMax";
 import {asString, containsRegExp, numberOr, pageWithinTotal, parsePagination, parseSort} from "../../../../shared/request";
 
 export const getCardPacks = async (req: Request, res: Response) => {
@@ -13,13 +15,10 @@ export const getCardPacks = async (req: Request, res: Response) => {
     // Only admins may include blocked packs.
     if (!(req.query.block && user.isAdmin)) baseFilter.isBlocked = {$ne: true};
 
-    const scopeFilter = user_id ? {user_id, ...baseFilter} : baseFilter;
+    const scopeFilter = user_id ? {user_id: new mongoose.Types.ObjectId(user_id), ...baseFilter} : baseFilter;
 
     // Card count range of the packs in the current scope, used as the default min/max filter.
-    const packMin = await CardsPack.findOne(scopeFilter).sort({cardsCount: 1}).exec();
-    const minCardsCount = packMin ? packMin.cardsCount : 0;
-    const packMax = await CardsPack.findOne(scopeFilter).sort({cardsCount: -1}).exec();
-    const maxCardsCount = packMax ? packMax.cardsCount : minCardsCount;
+    const {min: minCardsCount, max: maxCardsCount} = await minMax(CardsPack, scopeFilter, "cardsCount");
 
     const isOwnPacks = !!user_id && user._id.equals(user_id);
     const filter = {

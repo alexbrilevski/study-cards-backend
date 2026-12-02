@@ -1,6 +1,7 @@
 import {Request, Response} from "express";
 import User from "../../auth/models/user";
 import {authUser, tokenFields} from "../../auth/helpers/authenticate";
+import {minMax} from "../../../shared/minMax";
 import {containsRegExp, numberOr, pageWithinTotal, parsePagination, parseSort} from "../../../shared/request";
 
 export const PUBLIC_USER_FIELDS = "_id email isAdmin name verified avatar publicCardPacksCount created updated";
@@ -15,10 +16,8 @@ export const getUsers = async (req: Request, res: Response) => {
     // Only admins may include blocked users.
     if (!(req.query.block && user.isAdmin)) baseFilter.isBlocked = {$ne: true};
 
-    const userMin = await User.findOne(baseFilter).sort({publicCardPacksCount: 1}).exec();
-    const minPublicCardPacksCount = userMin ? userMin.publicCardPacksCount : 0;
-    const userMax = await User.findOne(baseFilter).sort({publicCardPacksCount: -1}).exec();
-    const maxPublicCardPacksCount = userMax ? userMax.publicCardPacksCount : minPublicCardPacksCount;
+    const {min: minPublicCardPacksCount, max: maxPublicCardPacksCount} =
+        await minMax(User, baseFilter, "publicCardPacksCount");
 
     const filter = {
         name: containsRegExp(req.query.userName),
