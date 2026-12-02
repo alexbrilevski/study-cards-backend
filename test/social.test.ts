@@ -43,6 +43,10 @@ describe("GET /social/users", () => {
         expect(userIds((await getUsers("?userName=BO")).body)).toEqual([ids.bob]);
         expect((await getUsers("?userName=(")).status).toBe(200);
         expect((await getUsers("?pageCount=1000")).body.pageCount).toBe(50);
+
+        const outOfRange = await getUsers("?pageCount=2&page=99");
+        expect(outOfRange.body.page).toBe(1);
+        expect(outOfRange.body.users).toHaveLength(2);
     });
 
     it("shows blocked users only to admins", async () => {

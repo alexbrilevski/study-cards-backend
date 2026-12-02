@@ -1,55 +1,52 @@
 import {Request, Response} from "express";
 import User from "../../auth/models/user";
 import {authUser, tokenFields} from "../../auth/helpers/authenticate";
-import {asString, containsRegExp} from "../../../shared/request";
+import {containsRegExp, numberOr, pageWithinTotal, parsePagination, parseSort} from "../../../shared/request";
 
 export const PUBLIC_USER_FIELDS = "_id email isAdmin name verified avatar publicCardPacksCount created updated";
 
 export const getUsers = async (req: Request, res: Response) => {
     const user = authUser(res);
-    const {page, pageCount, min, max} = req.query;
+    const {page: requestedPage, pageCount} = parsePagination(req.query, 50);
+    // Without sortUsers the list is sorted by "updated", oldest first.
+    const sort = parseSort(req.query.sortUsers) || {field: "updated", direction: 1};
 
     const baseFilter: Record<string, unknown> = {isDeleted: {$ne: true}};
     // Only admins may include blocked users.
     if (!(req.query.block && user.isAdmin)) baseFilter.isBlocked = {$ne: true};
 
-    let pageF = page && +page || 1;
-    const pageCountF = Math.min(pageCount && +pageCount || 4, 50);
-    const sortUsersF = asString(req.query.sortUsers); // e.g. "0updated": "0" descending, "1" ascending
-
     const userMin = await User.findOne(baseFilter).sort({publicCardPacksCount: 1}).exec();
-    const minF = userMin ? userMin.publicCardPacksCount : 0;
+    const minPublicCardPacksCount = userMin ? userMin.publicCardPacksCount : 0;
     const userMax = await User.findOne(baseFilter).sort({publicCardPacksCount: -1}).exec();
-    const maxF = userMax ? userMax.publicCardPacksCount : minF;
-
-    // Without sortUsers the list is sorted by "updated", oldest first.
-    const sortName = sortUsersF.length > 2 ? sortUsersF.slice(1) : "updated";
-    const direction = sortUsersF[0] === "0" ? -1 : 1;
+    const maxPublicCardPacksCount = userMax ? userMax.publicCardPacksCount : minPublicCardPacksCount;
 
     const filter = {
         name: containsRegExp(req.query.userName),
-        publicCardPacksCount: {$gte: min && +min || minF, $lte: max && +max || maxF},
+        publicCardPacksCount: {
+            $gte: numberOr(req.query.min, minPublicCardPacksCount),
+            $lte: numberOr(req.query.max, maxPublicCardPacksCount),
+        },
         ...baseFilter,
     };
 
+    const usersTotalCount = await User.countDocuments(filter).exec();
+    const page = pageWithinTotal(requestedPage, pageCount, usersTotalCount);
+
     const users = await User.find(filter)
-        .sort({[sortName]: direction})
-        .skip(pageCountF * (pageF - 1))
-        .limit(pageCountF)
+        .sort({[sort.field]: sort.direction})
+        .skip(pageCount * (page - 1))
+        .limit(pageCount)
         .select(PUBLIC_USER_FIELDS)
         .lean()
         .exec();
 
-    const usersTotalCount = await User.countDocuments(filter).exec();
-    if (pageCountF * (pageF - 1) > usersTotalCount) pageF = 1;
-
     res.status(200).json({
         users,
-        page: pageF,
-        pageCount: pageCountF,
+        page,
+        pageCount,
         usersTotalCount,
-        minPublicCardPacksCount: minF,
-        maxPublicCardPacksCount: maxF,
+        minPublicCardPacksCount,
+        maxPublicCardPacksCount,
         ...tokenFields(user),
     });
 };
