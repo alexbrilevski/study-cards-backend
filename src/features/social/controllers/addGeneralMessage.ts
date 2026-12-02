@@ -1,5 +1,5 @@
 import {Request, Response} from "express";
-import {IUser} from "../../auth/models/user";
+import {UserDocument} from "../../auth/models/user";
 import GeneralChatMessage from "../models/generalChatMessage";
 import {status400, status500} from "../../../shared/errors";
 import {resCookie} from "../../../shared/cookies";
@@ -7,7 +7,7 @@ import {asString} from "../../../shared/request";
 
 export const MAX_MESSAGE_LENGTH = 1000;
 
-export const addGeneralMessage = async (req: Request, res: Response, user: IUser) => {
+export const addGeneralMessage = async (req: Request, res: Response, user: UserDocument) => {
     const message = asString(req.body.message).trim();
 
     if (!message) return status400(res, "No message in the request body", user, "addGeneralMessage");

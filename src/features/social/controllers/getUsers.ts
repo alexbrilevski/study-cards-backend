@@ -1,10 +1,10 @@
 import {Request, Response} from "express";
-import User, {IUser} from "../../auth/models/user";
+import User, {UserDocument} from "../../auth/models/user";
 import {status500} from "../../../shared/errors";
 import {resCookie} from "../../../shared/cookies";
 import {asString, containsRegExp} from "../../../shared/request";
 
-export const getUsers = async (req: Request, res: Response, user: IUser) => {
+export const getUsers = async (req: Request, res: Response, user: UserDocument) => {
     const {page, pageCount, min, max} = req.query;
     const findF: any = {
         isDeleted: {$ne: true}
@@ -21,12 +21,12 @@ export const getUsers = async (req: Request, res: Response, user: IUser) => {
     User.findOne(findF)
         .sort({publicCardPacksCount: 1})
         .exec()
-        .then((userMin: IUser | null) => {
+        .then((userMin: UserDocument | null) => {
             const minF = userMin ? userMin.publicCardPacksCount : 0;
 
             User.findOne(findF)
                 .sort({publicCardPacksCount: -1}).exec()
-                .then((userMax: IUser | null) => {
+                .then((userMax: UserDocument | null) => {
                     const maxF = userMax ? userMax.publicCardPacksCount : minF;
 
                     const sortName: any = sortUsersF && sortUsersF.length > 2 ? sortUsersF.slice(1) : 'updated';

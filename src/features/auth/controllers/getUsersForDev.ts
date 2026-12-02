@@ -1,10 +1,10 @@
 import {Request, Response} from "express";
-import User, {IUser} from "../models/user";
+import User, {UserDocument} from "../models/user";
 import {status403, status500} from "../../../shared/errors";
 import {resCookie} from "../../../shared/cookies";
 
 // Admin only: lists all users (without secrets). Useful for development and moderation.
-export const getUsersForDev = async (req: Request, res: Response, user: IUser) => {
+export const getUsersForDev = async (req: Request, res: Response, user: UserDocument) => {
     if (!user.isAdmin) return status403(res, "Only admins can list all users", user, "getUsersForDev");
 
     try {

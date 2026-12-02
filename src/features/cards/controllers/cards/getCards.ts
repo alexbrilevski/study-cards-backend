@@ -1,14 +1,14 @@
 import {Request, Response} from "express";
 import mongoose from "mongoose";
-import {IUser} from "../../../auth/models/user";
+import {UserDocument} from "../../../auth/models/user";
 import Card from "../../models/card";
-import CardsPack, {ICardsPack} from "../../models/cardsPack";
+import CardsPack, {CardsPackDocument} from "../../models/cardsPack";
 import Grade from "../../models/grade";
 import {status400, status403, status500} from "../../../../shared/errors";
 import {resCookie} from "../../../../shared/cookies";
 import {asString, containsRegExp} from "../../../../shared/request";
 
-export const getCards = async (req: Request, res: Response, user: IUser) => {
+export const getCards = async (req: Request, res: Response, user: UserDocument) => {
     const {page, pageCount, min, max} = req.query;
 
     let pageF = page && +page || 1;
@@ -20,7 +20,7 @@ export const getCards = async (req: Request, res: Response, user: IUser) => {
         return status400(res, "Invalid cardsPack_id", user, "getCards");
 
     try {
-        const pack: ICardsPack | null = await CardsPack.findById(cardsPack_idF).exec();
+        const pack: CardsPackDocument | null = await CardsPack.findById(cardsPack_idF).exec();
 
         if (!pack) return status400(res, "CardsPack not found", user, "getCards");
 

@@ -1,11 +1,11 @@
 import {Request, Response} from "express";
-import {IUser} from "../../../auth/models/user";
-import CardsPack, {ICardsPack} from "../../models/cardsPack";
+import {UserDocument} from "../../../auth/models/user";
+import CardsPack, {CardsPackDocument} from "../../models/cardsPack";
 import {status500} from "../../../../shared/errors";
 import {resCookie} from "../../../../shared/cookies";
 import {asString, containsRegExp} from "../../../../shared/request";
 
-export const getCardPacks = async (req: Request, res: Response, user: IUser) => {
+export const getCardPacks = async (req: Request, res: Response, user: UserDocument) => {
     const {page, pageCount, min, max} = req.query;
 
     const baseFilter: Record<string, any> = {isDeleted: {$ne: true}};
@@ -21,9 +21,9 @@ export const getCardPacks = async (req: Request, res: Response, user: IUser) => 
 
     try {
         // Card count range of the packs in the current scope, used as the default min/max filter.
-        const packMin: ICardsPack | null = await CardsPack.findOne(userFilter).sort({cardsCount: 1}).exec();
+        const packMin: CardsPackDocument | null = await CardsPack.findOne(userFilter).sort({cardsCount: 1}).exec();
         const minF = packMin ? packMin.cardsCount : 0;
-        const packMax: ICardsPack | null = await CardsPack.findOne(userFilter).sort({cardsCount: -1}).exec();
+        const packMax: CardsPackDocument | null = await CardsPack.findOne(userFilter).sort({cardsCount: -1}).exec();
         const maxF = packMax ? packMax.cardsCount : minF;
 
         const sortName = sortPacksF.length > 2 ? sortPacksF.slice(1) : "";

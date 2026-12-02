@@ -1,11 +1,11 @@
 import {Request, Response} from "express";
-import {IUser} from "../../../auth/models/user";
-import CardsPack, {ICardsPack} from "../../models/cardsPack";
+import {UserDocument} from "../../../auth/models/user";
+import CardsPack, {CardsPackDocument} from "../../models/cardsPack";
 import {status400, status500} from "../../../../shared/errors";
 import {resCookie} from "../../../../shared/cookies";
 import {asString} from "../../../../shared/request";
 
-export const updateCardsPack = async (req: Request, res: Response, user: IUser) => {
+export const updateCardsPack = async (req: Request, res: Response, user: UserDocument) => {
     const {cardsPack} = req.body;
     const packId = asString(cardsPack && cardsPack._id);
 
@@ -27,7 +27,7 @@ export const updateCardsPack = async (req: Request, res: Response, user: IUser) 
 
         else CardsPack.findById(packId)
             .exec()
-            .then((oldCardsPack: ICardsPack | null) => {
+            .then((oldCardsPack: CardsPackDocument | null) => {
                 if (!oldCardsPack) status400(res, "CardsPack not found", user, "updateCardsPack");
 
                 else if (!oldCardsPack.user_id.equals(user._id)) status400(res, "Not your cardsPack", user,
@@ -47,7 +47,7 @@ export const updateCardsPack = async (req: Request, res: Response, user: IUser) 
                     {returnDocument: "after"}
                 )
                     .exec()
-                    .then((updatedCardsPack: ICardsPack | null) => {
+                    .then((updatedCardsPack: CardsPackDocument | null) => {
                         if (!updatedCardsPack) status400(res, "Not updated", user, "updateCardsPack");
 
                         else resCookie(res, user).status(200).json({

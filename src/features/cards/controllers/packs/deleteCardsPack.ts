@@ -1,20 +1,20 @@
 import {Request, Response} from "express";
-import User, {IUser} from "../../../auth/models/user";
-import CardsPack, {ICardsPack} from "../../models/cardsPack";
+import User, {UserDocument} from "../../../auth/models/user";
+import CardsPack, {CardsPackDocument} from "../../models/cardsPack";
 import {status400, status500} from "../../../../shared/errors";
 import {resCookie} from "../../../../shared/cookies";
 import Card from "../../models/card";
 import Grade from "../../models/grade";
 import {asString} from "../../../../shared/request";
 
-export const deleteCardsPack = async (req: Request, res: Response, user: IUser) => {
+export const deleteCardsPack = async (req: Request, res: Response, user: UserDocument) => {
     const id = asString(req.query.id);
 
     if (!id) status400(res, "No cardsPack id", user, "deleteCardsPack");
 
     else CardsPack.findById(id)
         .exec()
-        .then((cardsPackF: ICardsPack | null) => {
+        .then((cardsPackF: CardsPackDocument | null) => {
             if (!cardsPackF) status400(res, "CardsPack not found", user,
                 "deleteCardsPack/CardsPack.findById");
 
@@ -23,7 +23,7 @@ export const deleteCardsPack = async (req: Request, res: Response, user: IUser) 
 
             else CardsPack.findByIdAndDelete(id)
                     .exec()
-                    .then((cardsPack: ICardsPack | null) => {
+                    .then((cardsPack: CardsPackDocument | null) => {
                         if (!cardsPack) status400(res, "CardsPack not found", user,
                             "deleteCardsPack/CardsPack.findByIdAndDelete");
 
@@ -44,7 +44,7 @@ export const deleteCardsPack = async (req: Request, res: Response, user: IUser) 
                                         {returnDocument: "after"}
                                     )
                                         .exec()
-                                        .then((updatedUser: IUser | null) => {
+                                        .then((updatedUser: UserDocument | null) => {
                                             if (!updatedUser)
                                                 status400(res, "Not updated", user, "deleteCardsPack");
 

@@ -1,13 +1,13 @@
 import {Request, Response} from "express";
 import mongoose from "mongoose";
-import User, {IUser} from "../models/user";
+import User, {UserDocument} from "../models/user";
 import CardsPack from "../../cards/models/cardsPack";
 import {status400, status403, status500} from "../../../shared/errors";
 import {resCookie} from "../../../shared/cookies";
 import {asString} from "../../../shared/request";
 
 // Admin only: blocks a user and all of their card packs.
-export const block = async (req: Request, res: Response, user: IUser) => {
+export const block = async (req: Request, res: Response, user: UserDocument) => {
     const id = asString(req.body.id);
     const blockReason = asString(req.body.blockReason);
 

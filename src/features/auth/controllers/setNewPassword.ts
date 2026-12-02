@@ -1,5 +1,5 @@
 import {Request, Response} from "express";
-import User, {IUser} from "../models/user";
+import User, {UserDocument} from "../models/user";
 import bCrypt from "bcrypt";
 import {passwordValidator} from "../helpers/validators";
 import {sendServerError} from "../../../shared/errors";
@@ -19,7 +19,7 @@ export const setNewPassword = async (req: Request, res: Response) => {
     }
 
     try {
-        const user: IUser | null = await User.findOne({resetPasswordToken}).exec();
+        const user: UserDocument | null = await User.findOne({resetPasswordToken}).exec();
 
         if (!user || !user.resetPasswordTokenDeathTime || user.resetPasswordTokenDeathTime < Date.now()) {
             res.status(401).json({error: "Invalid or expired reset token"});

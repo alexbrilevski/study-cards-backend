@@ -1,5 +1,5 @@
 import {Request, Response} from "express";
-import User, {IUser} from "../models/user";
+import User, {UserDocument} from "../models/user";
 import bCrypt from "bcrypt";
 import {generateToken} from "../helpers/generateToken";
 import {validateAuth} from "../helpers/validators";
@@ -13,7 +13,7 @@ export const logIn = async (req: Request, res: Response) => {
     const rememberMe = !!req.body.rememberMe;
 
     try {
-        const user: IUser | null = await User.findOne({email}).exec();
+        const user: UserDocument | null = await User.findOne({email}).exec();
 
         // The same message for both cases so the response does not reveal which emails are registered.
         if (!user || !(await bCrypt.compare(password, user.password))) {
@@ -22,7 +22,7 @@ export const logIn = async (req: Request, res: Response) => {
         }
 
         const [token, tokenDeathTime] = generateToken(rememberMe);
-        const loggedInUser: IUser | null = await User.findByIdAndUpdate(
+        const loggedInUser: UserDocument | null = await User.findByIdAndUpdate(
             user._id,
             {token, tokenDeathTime, rememberMe},
             {returnDocument: "after"}

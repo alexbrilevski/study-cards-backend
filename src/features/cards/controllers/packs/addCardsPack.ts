@@ -1,10 +1,10 @@
 import {Request, Response} from "express";
-import User, {IUser} from "../../../auth/models/user";
-import CardsPack, {ICardsPack} from "../../models/cardsPack";
+import User, {UserDocument} from "../../../auth/models/user";
+import CardsPack, {CardsPackDocument} from "../../models/cardsPack";
 import {status400, status500} from "../../../../shared/errors";
 import {resCookie} from "../../../../shared/cookies";
 
-export const addCardsPack = async (req: Request, res: Response, user: IUser) => {
+export const addCardsPack = async (req: Request, res: Response, user: UserDocument) => {
     const {cardsPack} = req.body;
 
     if (!cardsPack)
@@ -43,7 +43,7 @@ export const addCardsPack = async (req: Request, res: Response, user: IUser) => 
 
             updated: new Date(),
         })
-            .then((newCardsPack: ICardsPack) => {
+            .then((newCardsPack: CardsPackDocument) => {
                 CardsPack.countDocuments({user_id: user._id, private: false})
                     .exec()
                     .then(cardPacksTotalCount => {
@@ -54,7 +54,7 @@ export const addCardsPack = async (req: Request, res: Response, user: IUser) => 
                             {returnDocument: "after"}
                         )
                             .exec()
-                            .then((updatedUser: IUser | null) => {
+                            .then((updatedUser: UserDocument | null) => {
                                 if (!updatedUser) status400(res, "Not updated", user, "addCardsPack");
 
                                 else resCookie(res, user).status(201).json({

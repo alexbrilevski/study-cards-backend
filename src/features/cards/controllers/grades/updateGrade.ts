@@ -1,12 +1,12 @@
 import {Request, Response} from "express";
-import {IUser} from "../../../auth/models/user";
-import Card, {ICard} from "../../models/card";
-import Grade, {IGrade} from "../../models/grade";
+import {UserDocument} from "../../../auth/models/user";
+import Card, {CardDocument} from "../../models/card";
+import Grade, {GradeDocument} from "../../models/grade";
 import {status400, status500} from "../../../../shared/errors";
 import {resCookie} from "../../../../shared/cookies";
 import {asString} from "../../../../shared/request";
 
-export const updateGrade = async (req: Request, res: Response, user: IUser) => {
+export const updateGrade = async (req: Request, res: Response, user: UserDocument) => {
     const {grade} = req.body;
     const card_id = asString(req.body.card_id);
 
@@ -21,12 +21,12 @@ export const updateGrade = async (req: Request, res: Response, user: IUser) => {
 
         else Card.findById(card_id)
             .exec()
-            .then((oldCard: ICard | null) => {
+            .then((oldCard: CardDocument | null) => {
                 if (!oldCard) status400(res, "Card not found", user, "updateGrade");
 
                 else {
                     Grade.findOne({user_id: user._id, card_id})
-                        .then((oldGrade: IGrade | null) => {
+                        .then((oldGrade: GradeDocument | null) => {
                             if (!oldGrade) {
                                 Grade.create({
                                     cardsPack_id: oldCard.cardsPack_id,
@@ -42,7 +42,7 @@ export const updateGrade = async (req: Request, res: Response, user: IUser) => {
 
                                     updated: new Date(),
                                 })
-                                    .then((newGrade: IGrade) => {
+                                    .then((newGrade: GradeDocument) => {
                                         resCookie(res, user).status(201).json({
                                             updatedGrade: newGrade,
                                             token: user.token,
@@ -61,7 +61,7 @@ export const updateGrade = async (req: Request, res: Response, user: IUser) => {
                                     {returnDocument: "after"}
                                 )
                                     .exec()
-                                    .then((updatedGrade: IGrade | null) => {
+                                    .then((updatedGrade: GradeDocument | null) => {
                                         if (!updatedGrade)
                                             status400(res, "Not updated", user, "updateGrade");
 

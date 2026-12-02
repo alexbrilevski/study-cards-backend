@@ -1,5 +1,5 @@
 import {Response} from "express";
-import {IUser} from "../features/auth/models/user";
+import {UserDocument} from "../features/auth/models/user";
 import {IS_DEV} from "../config";
 import {resCookie} from "./cookies";
 
@@ -12,17 +12,17 @@ export const sendServerError = (res: Response, e: any, context: string) => {
     res.status(500).json({error: errorMessage(e)});
 };
 
-export const status500 = (res: Response, e: any, user: IUser, context: string) => {
+export const status500 = (res: Response, e: any, user: UserDocument, context: string) => {
     console.error(`[${context}]`, e);
     resCookie(res, user).status(500).json({error: errorMessage(e)});
 };
 
-export const status400 = (res: Response, error: string, user: IUser, context: string) => {
+export const status400 = (res: Response, error: string, user: UserDocument, context: string) => {
     console.warn(`[${context}] 400: ${error}`);
     resCookie(res, user).status(400).json({error});
 };
 
-export const status403 = (res: Response, error: string, user: IUser, context: string) => {
+export const status403 = (res: Response, error: string, user: UserDocument, context: string) => {
     console.warn(`[${context}] 403: ${error}`);
     resCookie(res, user).status(403).json({error});
 };

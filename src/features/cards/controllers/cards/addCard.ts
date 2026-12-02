@@ -1,12 +1,12 @@
 import {Request, Response} from "express";
-import {IUser} from "../../../auth/models/user";
-import CardsPack, {ICardsPack} from "../../models/cardsPack";
-import Card, {ICard} from "../../models/card";
+import {UserDocument} from "../../../auth/models/user";
+import CardsPack, {CardsPackDocument} from "../../models/cardsPack";
+import Card, {CardDocument} from "../../models/card";
 import {status400, status500} from "../../../../shared/errors";
 import {resCookie} from "../../../../shared/cookies";
 import {asString} from "../../../../shared/request";
 
-export const addCard = async (req: Request, res: Response, user: IUser) => {
+export const addCard = async (req: Request, res: Response, user: UserDocument) => {
     const {card} = req.body;
     const cardsPack_idF = asString(card && card.cardsPack_id);
 
@@ -16,7 +16,7 @@ export const addCard = async (req: Request, res: Response, user: IUser) => {
 
     else CardsPack.findById(cardsPack_idF)
         .exec()
-        .then((oldCardsPack: ICardsPack | null) => {
+        .then((oldCardsPack: CardsPackDocument | null) => {
 
             if (!oldCardsPack)
                 status400(res, "CardsPack not found", user, "addCard");
@@ -56,7 +56,7 @@ export const addCard = async (req: Request, res: Response, user: IUser) => {
                     created: new Date(),
                     updated: new Date(),
                 })
-                    .then((newCard: ICard) => {
+                    .then((newCard: CardDocument) => {
 
                         Card.countDocuments({cardsPack_id: cardsPack_idF})
                             .exec()
@@ -68,7 +68,7 @@ export const addCard = async (req: Request, res: Response, user: IUser) => {
                                     {returnDocument: "after"}
                                 )
                                     .exec()
-                                    .then((updatedCardsPack: ICardsPack | null) => {
+                                    .then((updatedCardsPack: CardsPackDocument | null) => {
                                         if (!updatedCardsPack)
                                             status400(res, "Not updated", user, "addCard");
 

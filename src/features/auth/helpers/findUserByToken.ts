@@ -1,5 +1,5 @@
 import {Request, Response} from "express";
-import User, {IUser} from "../models/user";
+import User, {UserDocument} from "../models/user";
 import {tokenDeathTimeFor} from "./generateToken";
 import {sendServerError} from "../../../shared/errors";
 import {asString} from "../../../shared/request";
@@ -10,10 +10,10 @@ export const getRequestToken = (req: Request): string =>
     || asString(req.query.token);
 
 // Finds a user with a valid (non-expired) token and extends the token lifetime.
-export const findUserBySessionToken = async (token: string): Promise<IUser | null> => {
+export const findUserBySessionToken = async (token: string): Promise<UserDocument | null> => {
     if (!token) return null;
 
-    const user: IUser | null = await User.findOne({token}).exec();
+    const user: UserDocument | null = await User.findOne({token}).exec();
     if (!user || !user.tokenDeathTime || user.tokenDeathTime < Date.now()) return null;
 
     return User.findByIdAndUpdate(
@@ -24,14 +24,14 @@ export const findUserBySessionToken = async (token: string): Promise<IUser | nul
 };
 
 export const findUserByToken = (
-    f: (req: Request, res: Response, user: IUser) => Promise<void> | void,
+    f: (req: Request, res: Response, user: UserDocument) => Promise<void> | void,
     context: string,
 ) => async (req: Request, res: Response) => {
     try {
         const user = await findUserBySessionToken(getRequestToken(req));
 
         if (!user) res.status(401).json({error: "You are not authorized"});
-        else await f(req, res, user.toObject() as IUser);
+        else await f(req, res, user.toObject() as UserDocument);
     } catch (e) {
         if (!res.headersSent) sendServerError(res, e, context + "/findUserByToken");
         else console.error(`[${context}]`, e);

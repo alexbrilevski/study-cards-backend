@@ -1,10 +1,10 @@
 import {Request, Response} from "express";
-import User, {IUser} from "../../auth/models/user";
+import User, {UserDocument} from "../../auth/models/user";
 import {status400, status500} from "../../../shared/errors";
 import {resCookie} from "../../../shared/cookies";
 import {asString} from "../../../shared/request";
 
-export const getUser = async (req: Request, res: Response, user: IUser) => {
+export const getUser = async (req: Request, res: Response, user: UserDocument) => {
     const id = asString(req.query.id);
 
     if (!id) status400(res, "No user id", user, 'getUser');

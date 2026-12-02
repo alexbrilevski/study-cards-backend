@@ -1,11 +1,11 @@
 import {Request, Response} from "express";
-import {IUser} from "../../../auth/models/user";
-import Card, {ICard} from "../../models/card";
+import {UserDocument} from "../../../auth/models/user";
+import Card, {CardDocument} from "../../models/card";
 import {status400, status500} from "../../../../shared/errors";
 import {resCookie} from "../../../../shared/cookies";
 import {asString} from "../../../../shared/request";
 
-export const updateCard = async (req: Request, res: Response, user: IUser) => {
+export const updateCard = async (req: Request, res: Response, user: UserDocument) => {
     const {card} = req.body;
     const cardId = asString(card && card._id);
     const comments = asString(card && card.comments);
@@ -25,7 +25,7 @@ export const updateCard = async (req: Request, res: Response, user: IUser) => {
 
         else Card.findById(cardId)
             .exec()
-            .then((oldCard: ICard | null) => {
+            .then((oldCard: CardDocument | null) => {
                 if (!oldCard)
                     status400(res, "Card not found", user, "updateCard");
 
@@ -60,7 +60,7 @@ export const updateCard = async (req: Request, res: Response, user: IUser) => {
                         {returnDocument: "after"}
                     )
                         .exec()
-                        .then((updatedCard: ICard | null) => {
+                        .then((updatedCard: CardDocument | null) => {
                             if (!updatedCard) status400(res, "Not updated", user, "updateCard");
 
                             else resCookie(res, user).status(200).json({

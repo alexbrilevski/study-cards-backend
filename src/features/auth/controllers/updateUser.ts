@@ -1,10 +1,10 @@
 import {Request, Response} from "express";
-import User, {IUser, toPublicUser} from "../models/user";
+import User, {UserDocument, toPublicUser} from "../models/user";
 import {status400, status500} from "../../../shared/errors";
 import {resCookie} from "../../../shared/cookies";
 import {asString} from "../../../shared/request";
 
-export const updateUser = async (req: Request, res: Response, user: IUser) => {
+export const updateUser = async (req: Request, res: Response, user: UserDocument) => {
     const name = asString(req.body.name);
     const avatar = asString(req.body.avatar);
 

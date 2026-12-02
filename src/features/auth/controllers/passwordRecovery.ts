@@ -1,5 +1,5 @@
 import {Request, Response} from "express";
-import User, {IUser} from "../models/user";
+import User, {UserDocument} from "../models/user";
 import {FRONTEND_URL} from "../../../config";
 import {sendMail} from "../helpers/mailer";
 import {emailValidator} from "../helpers/validators";
@@ -24,7 +24,7 @@ export const passwordRecovery = async (req: Request, res: Response) => {
     }
 
     try {
-        const user: IUser | null = await User.findOne({email}).exec();
+        const user: UserDocument | null = await User.findOne({email}).exec();
 
         if (!user) {
             res.status(404).json({error: "Email address not found", email});
