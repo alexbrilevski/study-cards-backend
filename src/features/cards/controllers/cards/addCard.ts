@@ -41,9 +41,8 @@ export const addCard = async (req: Request, res: Response) => {
         more_id: user._id,
     });
 
-    const cardsCount = await Card.countDocuments({cardsPack_id}).exec();
-    const updatedPack = await CardsPack.findByIdAndUpdate(cardsPack_id, {cardsCount}, {returnDocument: "after"}).exec();
-    if (!updatedPack) throw badRequest("Not updated");
+    const {matchedCount} = await CardsPack.updateOne({_id: pack._id}, {$inc: {cardsCount: 1}}).exec();
+    if (!matchedCount) throw badRequest("Not updated");
 
     res.status(201).json({newCard, ...tokenFields(user)});
 };

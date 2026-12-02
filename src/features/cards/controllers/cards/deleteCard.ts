@@ -21,11 +21,8 @@ export const deleteCard = async (req: Request, res: Response) => {
 
     await Grade.deleteMany({card_id: deletedCard._id}).exec();
 
-    const cardsCount = await Card.countDocuments({cardsPack_id: deletedCard.cardsPack_id}).exec();
-    const updatedPack = await CardsPack.findByIdAndUpdate(
-        deletedCard.cardsPack_id, {cardsCount}, {returnDocument: "after"},
-    ).exec();
-    if (!updatedPack) throw badRequest("Not updated");
+    const {matchedCount} = await CardsPack.updateOne({_id: deletedCard.cardsPack_id}, {$inc: {cardsCount: -1}}).exec();
+    if (!matchedCount) throw badRequest("Not updated");
 
     res.status(200).json({deletedCard, ...tokenFields(user)});
 };
