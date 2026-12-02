@@ -1,77 +1,48 @@
 import {Request, Response} from "express";
-import {UserDocument} from "../../../auth/models/user";
-import Card, {CardDocument} from "../../models/card";
-import {status400, status500} from "../../../../shared/errors";
-import {resCookie} from "../../../../shared/cookies";
+import Card from "../../models/card";
+import {authUser, tokenFields} from "../../../auth/helpers/authenticate";
+import {badRequest} from "../../../../shared/errors";
 import {asString} from "../../../../shared/request";
 
-export const updateCard = async (req: Request, res: Response, user: UserDocument) => {
+// The owner can change any field. Other users can only append comments.
+export const updateCard = async (req: Request, res: Response) => {
+    const user = authUser(res);
     const {card} = req.body;
-    const cardId = asString(card && card._id);
-    const comments = asString(card && card.comments);
 
-    if (!card) status400(res, "No card in the request body", user, "updateCard");
-    else if (!cardId) status400(res, "No card id", user, "updateCard");
+    if (!card) throw badRequest("No card in the request body");
+    const cardId = asString(card._id);
+    const comments = asString(card.comments);
+    if (!cardId) throw badRequest("No card id");
 
-    else {
-        const questionF = card.question || undefined;
-        const answerF = card.answer || undefined;
-        const typeF = card.type || undefined;
-        const gradeF = isFinite(card.grade) ? +card.grade : undefined;
-        const shotsF = isFinite(card.shots) && +card.shots >= 0 ? +card.shots : undefined;
+    const grade = isFinite(card.grade) ? +card.grade : undefined;
+    const shots = isFinite(card.shots) && +card.shots >= 0 ? +card.shots : undefined;
+    if (grade && (grade > 5 || grade < 0)) throw badRequest(`Invalid grade ${grade}, it must be between 0 and 5`);
 
-        if (gradeF && (gradeF > 5 || gradeF < 0)) status400(res,
-            `Invalid grade ${gradeF}, it must be between 0 and 5`, user, "updateCard");
+    const oldCard = await Card.findById(cardId).exec();
+    if (!oldCard) throw badRequest("Card not found");
 
-        else Card.findById(cardId)
-            .exec()
-            .then((oldCard: CardDocument | null) => {
-                if (!oldCard)
-                    status400(res, "Card not found", user, "updateCard");
+    const isOwner = oldCard.user_id.equals(user._id);
+    if (!isOwner && !comments) throw badRequest("Not your card");
 
-                else if (!oldCard.user_id.equals(user._id) && !comments)
-                    status400(res, "Not your card", user, "updateCard");
+    const update = isOwner
+        ? {
+            question: card.question || oldCard.question,
+            answer: card.answer || oldCard.answer,
+            type: card.type || oldCard.type,
+            grade: grade || oldCard.grade,
+            shots: shots || oldCard.shots,
 
-                else {
-                    let update: any = {comments: oldCard.comments};
-                    if (!user._id.equals(oldCard.user_id))
-                        update.comments = (update.comments ? update.comments + "\n" : "") + comments;
+            questionImg: card.questionImg || oldCard.questionImg || "",
+            answerImg: card.answerImg || oldCard.answerImg || "",
+            answerVideo: card.answerVideo || oldCard.answerVideo || "",
+            questionVideo: card.questionVideo || oldCard.questionVideo || "",
 
-                    else {
-                        update = {
-                            question: questionF || oldCard.question,
-                            answer: answerF || oldCard.answer,
-                            type: typeF || oldCard.type,
-                            grade: gradeF || oldCard.grade,
-                            shots: shotsF || oldCard.shots,
+            comments: comments || oldCard.comments || "",
+        }
+        : {comments: (oldCard.comments ? oldCard.comments + "\n" : "") + comments};
 
-                            questionImg: card.questionImg || oldCard.questionImg || "",
-                            answerImg: card.answerImg || oldCard.answerImg || "",
-                            answerVideo: card.answerVideo || oldCard.answerVideo || "",
-                            questionVideo: card.questionVideo || oldCard.questionVideo || "",
+    const updatedCard = await Card.findByIdAndUpdate(cardId, update, {returnDocument: "after"}).exec();
+    if (!updatedCard) throw badRequest("Not updated");
 
-                            comments: comments || oldCard.comments || ""
-                        };
-                    }
-
-                    Card.findByIdAndUpdate(
-                        cardId,
-                        update,
-                        {returnDocument: "after"}
-                    )
-                        .exec()
-                        .then((updatedCard: CardDocument | null) => {
-                            if (!updatedCard) status400(res, "Not updated", user, "updateCard");
-
-                            else resCookie(res, user).status(200).json({
-                                updatedCard,
-                                token: user.token,
-                                tokenDeathTime: user.tokenDeathTime
-                            })
-                        })
-                        .catch(e => status500(res, e, user, "updateCard/Card.findByIdAndUpdate"));
-                }
-            })
-            .catch(e => status500(res, e, user, "updateCard/Card.findById"));
-    }
+    res.status(200).json({updatedCard, ...tokenFields(user)});
 };

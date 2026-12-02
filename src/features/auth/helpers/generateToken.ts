@@ -7,8 +7,8 @@ const HOUR = MINUTE * 60;
 const DAY = HOUR * 24;
 
 const RESET_PASSWORD_TOKEN_TTL = 10 * MINUTE;
-const TOKEN_TTL = 3 * HOUR;
-const REMEMBER_ME_TOKEN_TTL = 7 * DAY;
+export const TOKEN_TTL = 3 * HOUR;
+export const REMEMBER_ME_TOKEN_TTL = 7 * DAY;
 
 export const randomToken = (): string => crypto.randomBytes(32).toString("hex");
 

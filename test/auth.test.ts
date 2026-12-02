@@ -167,7 +167,8 @@ describe("DELETE /auth/me", () => {
 
         expect(res.status).toBe(200);
         expect(res.body).toEqual({info: "Logged out"});
-        expect(String(res.headers["set-cookie"])).toMatch(/token=;/);
+        expect(res.headers["set-cookie"]).toHaveLength(1);
+        expect(String(res.headers["set-cookie"])).toMatch(/^token=;/);
         expect((await api().post(`${API}/auth/me`).set(cookie(tokens.alice)).send({})).status).toBe(401);
     });
 });

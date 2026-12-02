@@ -1,72 +1,41 @@
 import {Request, Response} from "express";
-import User, {UserDocument} from "../../../auth/models/user";
-import CardsPack, {CardsPackDocument} from "../../models/cardsPack";
-import {status400, status500} from "../../../../shared/errors";
-import {resCookie} from "../../../../shared/cookies";
+import User from "../../../auth/models/user";
+import CardsPack from "../../models/cardsPack";
+import {authUser, tokenFields} from "../../../auth/helpers/authenticate";
+import {badRequest} from "../../../../shared/errors";
 
-export const addCardsPack = async (req: Request, res: Response, user: UserDocument) => {
+export const addCardsPack = async (req: Request, res: Response) => {
+    const user = authUser(res);
     const {cardsPack} = req.body;
 
-    if (!cardsPack)
-        status400(res, "No cardsPack in the request body", user, "addCardsPack");
+    if (!cardsPack) throw badRequest("No cardsPack in the request body");
 
-    else {
-        const nameF = cardsPack.name || "no Name";
-        const pathF = cardsPack.path || "/def";
-        const typeF = cardsPack.type || "pack";
-        const gradeF = isFinite(cardsPack.grade) ? +cardsPack.grade : 0;
-        const shotsF = isFinite(cardsPack.shots) ? +cardsPack.shots : 0;
+    const grade = isFinite(cardsPack.grade) ? +cardsPack.grade : 0;
+    const shots = isFinite(cardsPack.shots) ? +cardsPack.shots : 0;
+    if (grade > 5 || grade < 0) throw badRequest(`Invalid grade ${grade}, it must be between 0 and 5`);
 
-        if (gradeF > 5 || gradeF < 0) status400(res,
-            `Invalid grade ${gradeF}, it must be between 0 and 5`,
-            user, "addCardsPack");
+    const newCardsPack = await CardsPack.create({
+        user_id: user._id,
+        user_name: user.name,
+        private: !!cardsPack.private,
 
-        else CardsPack.create({
-            user_id: user._id,
-            user_name: user.name,
-            private: !!cardsPack.private,
+        name: cardsPack.name || "no Name",
+        path: cardsPack.path || "/def",
+        grade,
+        shots,
 
-            name: nameF,
-            path: pathF,
-            grade: gradeF,
-            shots: shotsF,
+        deckCover: cardsPack.deckCover,
+        cardsCount: 0,
 
-            deckCover: cardsPack.deckCover,
-            cardsCount: 0,
+        type: cardsPack.type || "pack",
+        rating: 0,
 
-            type: typeF,
-            rating: 0,
+        more_id: user._id,
+    });
 
-            more_id: user._id,
+    const publicCardPacksCount = await CardsPack.countDocuments({user_id: user._id, private: false}).exec();
+    const updatedUser = await User.findByIdAndUpdate(user._id, {publicCardPacksCount}, {returnDocument: "after"}).exec();
+    if (!updatedUser) throw badRequest("Not updated");
 
-            created: new Date(),
-
-            updated: new Date(),
-        })
-            .then((newCardsPack: CardsPackDocument) => {
-                CardsPack.countDocuments({user_id: user._id, private: false})
-                    .exec()
-                    .then(cardPacksTotalCount => {
-
-                        User.findByIdAndUpdate(
-                            user._id,
-                            {publicCardPacksCount: cardPacksTotalCount},
-                            {returnDocument: "after"}
-                        )
-                            .exec()
-                            .then((updatedUser: UserDocument | null) => {
-                                if (!updatedUser) status400(res, "Not updated", user, "addCardsPack");
-
-                                else resCookie(res, user).status(201).json({
-                                    newCardsPack,
-                                    token: user.token,
-                                    tokenDeathTime: user.tokenDeathTime,
-                                });
-                            })
-                            .catch(e => status500(res, e, user, "addCardsPack/User.findByIdAndUpdate"));
-                    })
-                    .catch(e => status500(res, e, user, "addCardsPack/CardsPack.count"));
-            })
-            .catch(e => status500(res, e, user, "addCardsPack/CardsPack.create"));
-    }
+    res.status(201).json({newCardsPack, ...tokenFields(user)});
 };

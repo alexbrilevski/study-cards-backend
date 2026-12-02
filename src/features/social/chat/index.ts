@@ -1,5 +1,5 @@
 import {Server, Socket} from "socket.io";
-import {findUserBySessionToken} from "../../auth/helpers/findUserByToken";
+import {findUserBySessionToken} from "../../auth/helpers/authenticate";
 import {asString} from "../../../shared/request";
 import {init} from "./init";
 import {clientMessageSent} from "./clientMessageSent";

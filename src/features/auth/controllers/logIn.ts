@@ -1,36 +1,27 @@
 import {Request, Response} from "express";
-import User, {UserDocument} from "../models/user";
 import bCrypt from "bcrypt";
+import User, {toPublicUser} from "../models/user";
 import {generateToken} from "../helpers/generateToken";
-import {validateAuth} from "../helpers/validators";
-import {sendServerError} from "../../../shared/errors";
-import {getMe} from "./getMe";
+import {validCredentials} from "../helpers/validators";
+import {badRequest} from "../../../shared/errors";
+import {resCookie} from "../../../shared/cookies";
 
 export const logIn = async (req: Request, res: Response) => {
-    if (!validateAuth(req, res)) return;
-
-    const {email, password} = req.body as {email: string, password: string};
+    const {email, password} = validCredentials(req.body);
     const rememberMe = !!req.body.rememberMe;
 
-    try {
-        const user: UserDocument | null = await User.findOne({email}).exec();
+    const user = await User.findOne({email}).exec();
 
-        // The same message for both cases so the response does not reveal which emails are registered.
-        if (!user || !(await bCrypt.compare(password, user.password))) {
-            res.status(400).json({error: "Incorrect email or password"});
-            return;
-        }
+    // The same message for both cases so the response does not reveal which emails are registered.
+    if (!user || !(await bCrypt.compare(password, user.password))) throw badRequest("Incorrect email or password");
 
-        const [token, tokenDeathTime] = generateToken(rememberMe);
-        const loggedInUser: UserDocument | null = await User.findByIdAndUpdate(
-            user._id,
-            {token, tokenDeathTime, rememberMe},
-            {returnDocument: "after"}
-        ).exec();
+    const [token, tokenDeathTime] = generateToken(rememberMe);
+    const loggedInUser = await User.findByIdAndUpdate(
+        user._id,
+        {token, tokenDeathTime, rememberMe},
+        {returnDocument: "after"},
+    ).exec();
+    if (!loggedInUser) throw new Error("User was not updated");
 
-        if (!loggedInUser) sendServerError(res, new Error("User was not updated"), "logIn");
-        else await getMe(req, res, loggedInUser);
-    } catch (e) {
-        sendServerError(res, e, "logIn");
-    }
+    resCookie(res, loggedInUser).status(200).json(toPublicUser(loggedInUser));
 };

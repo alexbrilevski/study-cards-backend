@@ -3,6 +3,7 @@ import http from "http";
 import {Server} from "socket.io";
 import {appUse, isAllowedOrigin} from "./app";
 import {routes} from "./routes";
+import {errorHandler} from "./shared/errors";
 import {authenticateSocket, onConnect} from "./features/social/chat";
 
 // Creates the HTTP server with the API and the chat. It does not connect to MongoDB or start listening.
@@ -11,6 +12,7 @@ export const createServer = () => {
 
     appUse(app);
     routes(app);
+    app.use(errorHandler);
 
     const server = http.createServer(app);
     const socketServer = new Server(server, {

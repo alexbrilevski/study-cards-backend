@@ -1,27 +1,16 @@
 import {Request, Response} from "express";
-import User, {UserDocument} from "../../auth/models/user";
-import {status400, status500} from "../../../shared/errors";
-import {resCookie} from "../../../shared/cookies";
+import User from "../../auth/models/user";
+import {authUser, tokenFields} from "../../auth/helpers/authenticate";
+import {badRequest} from "../../../shared/errors";
 import {asString} from "../../../shared/request";
+import {PUBLIC_USER_FIELDS} from "./getUsers";
 
-export const getUser = async (req: Request, res: Response, user: UserDocument) => {
+export const getUser = async (req: Request, res: Response) => {
     const id = asString(req.query.id);
+    if (!id) throw badRequest("No user id");
 
-    if (!id) status400(res, "No user id", user, 'getUser');
+    const user = await User.findById(id).select(PUBLIC_USER_FIELDS).lean().exec();
+    if (!user) throw badRequest("User not found");
 
-    else User.findById(id)
-        .lean()
-        .select('_id email isAdmin name verified avatar publicCardPacksCount created updated')
-        .exec()
-        .then(userF => {
-            if (!userF) status400(res, "User not found", user, 'getUser/User.findById');
-
-            else resCookie(res, user).status(200)
-                .json({
-                    user: userF,
-                    token: user.token,
-                    tokenDeathTime: user.tokenDeathTime,
-                })
-        })
-        .catch(e => status500(res, e, user, 'getUser/User.findById'));
+    res.status(200).json({user, ...tokenFields(authUser(res))});
 };

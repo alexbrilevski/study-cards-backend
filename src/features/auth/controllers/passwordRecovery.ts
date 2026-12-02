@@ -1,10 +1,10 @@
 import {Request, Response} from "express";
-import User, {UserDocument} from "../models/user";
+import User from "../models/user";
 import {FRONTEND_URL} from "../../../config";
 import {sendMail} from "../helpers/mailer";
 import {emailValidator} from "../helpers/validators";
 import {generateResetPasswordToken} from "../helpers/generateToken";
-import {sendServerError} from "../../../shared/errors";
+import {badRequest, notFound} from "../../../shared/errors";
 
 const resetPasswordEmail = (link: string) =>
     "<div>" +
@@ -18,29 +18,18 @@ const resetPasswordEmail = (link: string) =>
 export const passwordRecovery = async (req: Request, res: Response) => {
     const {email} = req.body;
 
-    if (!emailValidator(email)) {
-        res.status(400).json({error: "Invalid email address", email});
-        return;
-    }
+    if (!emailValidator(email)) throw badRequest("Invalid email address", {email});
 
-    try {
-        const user: UserDocument | null = await User.findOne({email}).exec();
+    const user = await User.findOne({email}).exec();
+    if (!user) throw notFound("Email address not found", {email});
 
-        if (!user) {
-            res.status(404).json({error: "Email address not found", email});
-            return;
-        }
+    const resetPasswordToken = await generateResetPasswordToken(user._id);
+    const link = `${FRONTEND_URL}/#/create-new-password/${resetPasswordToken}`;
 
-        const resetPasswordToken = await generateResetPasswordToken(user._id);
-        const link = `${FRONTEND_URL}/#/create-new-password/${resetPasswordToken}`;
+    const answer = await sendMail(email, "Password recovery", resetPasswordEmail(link));
 
-        const answer = await sendMail(email, "Password recovery", resetPasswordEmail(link));
-
-        res.status(200).json({
-            info: "Sent",
-            success: Boolean(answer.accepted && answer.accepted.length > 0),
-        });
-    } catch (e) {
-        sendServerError(res, e, "passwordRecovery");
-    }
+    res.status(200).json({
+        info: "Sent",
+        success: Boolean(answer.accepted && answer.accepted.length > 0),
+    });
 };

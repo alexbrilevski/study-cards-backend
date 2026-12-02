@@ -109,6 +109,23 @@ describe("other routes", () => {
         expect(res.body).toEqual({error: "Not found", method: "POST", path: `${API}/unknown`});
     });
 
+    it("returns errors as JSON", async () => {
+        const invalidJson = await api().post(`${API}/auth/login`).set("Content-Type", "application/json").send("{bad json");
+        expect(invalidJson.status).toBe(400);
+        expect(typeof invalidJson.body.error).toBe("string");
+
+        // An invalid ObjectId makes mongoose throw: the details are logged, not sent.
+        const serverError = await api().delete(`${API}/cards/card?id=not-an-id`).set(cookie(tokens.alice));
+        expect(serverError.status).toBe(500);
+        expect(serverError.body).toEqual({error: "Internal server error"});
+    });
+
+    it("refreshes the session cookie on error responses of authenticated requests", async () => {
+        const res = await api().put(`${API}/cards/grade`).set(cookie(tokens.alice)).send({});
+        expect(res.status).toBe(400);
+        expect(String(res.headers["set-cookie"])).toContain(`token=${tokens.alice}`);
+    });
+
     it("allows credentialed CORS requests only from allowed origins", async () => {
         const local = await api().get(`${API}/ping`).set("Origin", "http://localhost:5173");
         const evil = await api().get(`${API}/ping`).set("Origin", "https://evil.example");
