@@ -15,6 +15,11 @@ const gradeSchema = new Schema(
     {timestamps: {createdAt: "created", updatedAt: "updated"} as const},
 );
 
+// One grade per user and card. Also used to look up the user's grades when listing cards.
+gradeSchema.index({card_id: 1, user_id: 1}, {unique: true});
+// Deleting a pack deletes its grades.
+gradeSchema.index({cardsPack_id: 1});
+
 export type Grade = InferSchemaType<typeof gradeSchema>;
 export type GradeDocument = HydratedDocumentFromSchema<typeof gradeSchema>;
 
