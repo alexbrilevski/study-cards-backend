@@ -49,6 +49,15 @@ describe("GET /social/users", () => {
         expect(outOfRange.body.users).toHaveLength(2);
     });
 
+    it("pages through users with equal sort values without repeating or skipping any", async () => {
+        // All seeded users were created at the same time, so they are ordered by _id.
+        const seen: string[] = [];
+        for (let page = 1; page <= 3; page++) {
+            seen.push(...(await getUsers(`?sortUsers=1created&pageCount=1&page=${page}`)).body.users.map((u: any) => u._id));
+        }
+        expect(seen).toEqual([ids.admin, ids.alice, ids.bob]);
+    });
+
     it("shows blocked users only to admins", async () => {
         expect(userIds((await getUsers("?block=1")).body)).not.toContain(ids.mallory);
         expect(userIds((await getUsers("?block=1", tokens.admin)).body)).toContain(ids.mallory);

@@ -2,7 +2,7 @@ import {Request, Response} from "express";
 import User from "../../auth/models/user";
 import {authUser, tokenFields} from "../../auth/helpers/authenticate";
 import {minMax} from "../../../shared/minMax";
-import {containsRegExp, numberOr, pageWithinTotal, parsePagination, parseSort} from "../../../shared/request";
+import {containsRegExp, numberOr, pageWithinTotal, parsePagination, parseSort, withTieBreaker} from "../../../shared/request";
 
 export const PUBLIC_USER_FIELDS = "_id email isAdmin name verified avatar publicCardPacksCount created updated";
 
@@ -32,7 +32,7 @@ export const getUsers = async (req: Request, res: Response) => {
     const page = pageWithinTotal(requestedPage, pageCount, usersTotalCount);
 
     const users = await User.find(filter)
-        .sort({[sort.field]: sort.direction})
+        .sort(withTieBreaker({[sort.field]: sort.direction}))
         .skip(pageCount * (page - 1))
         .limit(pageCount)
         .select(PUBLIC_USER_FIELDS)

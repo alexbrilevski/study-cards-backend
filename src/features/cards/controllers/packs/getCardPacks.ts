@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import CardsPack from "../../models/cardsPack";
 import {authUser, tokenFields} from "../../../auth/helpers/authenticate";
 import {minMax} from "../../../../shared/minMax";
-import {asString, containsRegExp, numberOr, pageWithinTotal, parsePagination, parseSort} from "../../../../shared/request";
+import {asString, containsRegExp, numberOr, pageWithinTotal, parsePagination, parseSort, withTieBreaker} from "../../../../shared/request";
 
 export const getCardPacks = async (req: Request, res: Response) => {
     const user = authUser(res);
@@ -33,7 +33,7 @@ export const getCardPacks = async (req: Request, res: Response) => {
     const page = pageWithinTotal(requestedPage, pageCount, cardPacksTotalCount);
 
     const cardPacks = await CardsPack.find(filter)
-        .sort(sort ? {[sort.field]: sort.direction} : {updated: -1})
+        .sort(withTieBreaker(sort ? {[sort.field]: sort.direction} : {updated: -1}))
         .skip(pageCount * (page - 1))
         .limit(pageCount)
         .lean()

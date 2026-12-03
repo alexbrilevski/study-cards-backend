@@ -1,4 +1,5 @@
 import {afterAll, beforeAll, beforeEach, describe, expect, it} from "vitest";
+import mongoose from "mongoose";
 import User from "../src/features/auth/models/user";
 import CardsPack from "../src/features/cards/models/cardsPack";
 import Card from "../src/features/cards/models/card";
@@ -90,6 +91,22 @@ describe("GET /cards/pack", () => {
         expect(packIds(outOfRange.body)).toEqual([ids.bobPack]);
 
         expect((await getPacks("?pageCount=1000")).body.pageCount).toBe(50);
+    });
+
+    it("pages through packs with equal sort values without repeating or skipping any", async () => {
+        const sameTime = new Date(Date.UTC(2026, 5, 1));
+        const extraIds = ["6b0000000000000000000011", "6b0000000000000000000012", "6b0000000000000000000013"];
+        await CardsPack.collection.insertMany(extraIds.map(id => ({
+            _id: new mongoose.Types.ObjectId(id), user_id: new mongoose.Types.ObjectId(ids.bob), user_name: "Bob",
+            private: false, name: "Tie " + id.slice(-2), path: "/def", grade: 0, shots: 0, cardsCount: 2,
+            type: "pack", rating: 0, created: sameTime, updated: sameTime,
+        })));
+
+        const seen: string[] = [];
+        for (let page = 1; page <= 5; page++) seen.push(...packIds((await getPacks(`?pageCount=1&page=${page}`)).body));
+
+        // Equal "updated" times are ordered by _id, in the same direction as the main sort.
+        expect(seen).toEqual([...extraIds].reverse().concat(ids.bobPack, ids.alicePublicPack));
     });
 
     it("shows blocked packs only to admins", async () => {
@@ -223,6 +240,28 @@ describe("GET /cards/card", () => {
         const special = await getCards("&cardQuestion=(");
         expect(special.status).toBe(200);
         expect(special.body.cards).toEqual([]);
+    });
+
+    it("pages through cards with equal sort values without repeating or skipping any", async () => {
+        const sameTime = new Date(Date.UTC(2026, 5, 1));
+        const extraIds = ["6c0000000000000000000011", "6c0000000000000000000012", "6c0000000000000000000013"];
+        await Card.collection.insertMany(extraIds.map(id => ({
+            _id: new mongoose.Types.ObjectId(id), cardsPack_id: new mongoose.Types.ObjectId(ids.alicePublicPack),
+            user_id: new mongoose.Types.ObjectId(ids.alice), question: "Tie " + id.slice(-2), answer: "A",
+            grade: 0, shots: 0, comments: "", type: "card", rating: 0, created: sameTime, updated: sameTime,
+        })));
+
+        const pages = async (query: string) => {
+            const seen: string[] = [];
+            for (let page = 1; page <= 3; page++) seen.push(...cardIds((await getCards(`${query}&pageCount=2&page=${page}`)).body));
+            return seen;
+        };
+
+        const newestFirst = [...extraIds].reverse().concat(ids.aliceCard1, ids.aliceCard2, ids.aliceCard3);
+        expect(await pages("")).toEqual(newestFirst);
+        // Grade 0 ties (3 new cards and aliceCard3) keep the update order, then _id.
+        expect(await pages("&sortCards=0grade")).toEqual([...extraIds].reverse().concat(ids.aliceCard3, ids.aliceCard2, ids.aliceCard1));
+        expect(await pages("&sortCards=1grade")).toEqual([ids.aliceCard1, ids.aliceCard2, ids.aliceCard3, ...extraIds]);
     });
 
     it("paginates and falls back to page 1", async () => {

@@ -4,18 +4,22 @@ import Card from "../../models/card";
 import CardsPack from "../../models/cardsPack";
 import {authUser, tokenFields} from "../../../auth/helpers/authenticate";
 import {badRequest, forbidden} from "../../../../shared/errors";
-import {asString, containsRegExp, numberOr, pageWithinTotal, parsePagination, parseSort} from "../../../../shared/request";
+import {
+    asString, containsRegExp, numberOr, pageWithinTotal, parsePagination, parseSort, withTieBreaker,
+} from "../../../../shared/request";
 
 type SortOrder = Record<string, 1 | -1>;
 
 // Grades are per user: "0grade" sorts ascending and "1grade" descending, the reverse of other fields.
-// This is kept as it was for the frontend. Ties keep the order they had before: newest first for "0grade",
-// oldest first for "1grade".
+// This is kept as it was for the frontend. Equal grades are ordered by update time: newest first for "0grade",
+// oldest first for "1grade". _id decides between cards with equal values.
 const cardsSortOrder = (sortCards: unknown): SortOrder => {
     const sort = parseSort(sortCards);
-    if (!sort) return {updated: -1};
-    if (sort.field === "grade") return sort.direction === -1 ? {grade: 1, updated: -1} : {grade: -1, updated: 1};
-    return {[sort.field]: sort.direction};
+    if (!sort) return withTieBreaker({updated: -1});
+    if (sort.field === "grade") {
+        return withTieBreaker(sort.direction === -1 ? {grade: 1, updated: -1} : {grade: -1, updated: 1});
+    }
+    return withTieBreaker({[sort.field]: sort.direction});
 };
 
 export const getCards = async (req: Request, res: Response) => {

@@ -25,8 +25,8 @@ const cardsPackSchema = new Schema(
 
 // A user's packs, and the count of their public packs.
 cardsPackSchema.index({user_id: 1, private: 1});
-// The default pack list order (newest first).
-cardsPackSchema.index({updated: -1});
+// The default pack list order (newest first, then by _id for equal times).
+cardsPackSchema.index({updated: -1, _id: -1});
 
 export type CardsPack = InferSchemaType<typeof cardsPackSchema>;
 export type CardsPackDocument = HydratedDocumentFromSchema<typeof cardsPackSchema>;

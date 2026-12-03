@@ -26,3 +26,11 @@ export const parseSort = (value: unknown): {field: string, direction: 1 | -1} | 
     if (sort.length <= 2) return undefined;
     return {field: sort.slice(1), direction: sort[0] === "0" ? -1 : 1};
 };
+
+// Adds _id as the last sort key, in the direction of the previous one. Without it, items with equal values
+// come back in any order, so with pagination an item can appear on two pages or on none.
+export const withTieBreaker = (order: Record<string, 1 | -1>): Record<string, 1 | -1> => {
+    if ("_id" in order) return order;
+    const directions = Object.values(order);
+    return {...order, _id: directions.length ? directions[directions.length - 1] : 1};
+};
