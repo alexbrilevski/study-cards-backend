@@ -1,28 +1,47 @@
-import {Response} from "express";
-import {IUser} from "../features/auth/models/user";
+import {NextFunction, Request, Response} from "express";
+import mongoose from "mongoose";
 import {IS_DEV} from "../config";
-import {resCookie} from "./cookies";
 
-export const errorMessage = (e: any): string =>
-    IS_DEV && e && e.message ? e.message : "Internal server error";
+// An error with an HTTP status, sent to the client as {error: message, ...details}.
+export class HttpError extends Error {
+    constructor(
+        readonly status: number,
+        message: string,
+        readonly details?: Record<string, unknown>,
+    ) {
+        super(message);
+    }
+}
 
-// Sends a 500 response without the cookie, for requests that have no authenticated user.
-export const sendServerError = (res: Response, e: any, context: string) => {
-    console.error(`[${context}]`, e);
-    res.status(500).json({error: errorMessage(e)});
-};
+export const badRequest = (message: string, details?: Record<string, unknown>) => new HttpError(400, message, details);
+export const unauthorized = (message: string) => new HttpError(401, message);
+export const forbidden = (message: string) => new HttpError(403, message);
+export const notFound = (message: string, details?: Record<string, unknown>) => new HttpError(404, message, details);
 
-export const status500 = (res: Response, e: any, user: IUser, context: string) => {
-    console.error(`[${context}]`, e);
-    resCookie(res, user).status(500).json({error: errorMessage(e)});
-};
+// Errors from express.json() and express.urlencoded() (invalid JSON, body too large) carry a client status.
+type BodyParserError = Error & {status: number, expose: boolean};
+const isBodyParserError = (err: unknown): err is BodyParserError =>
+    err instanceof Error && typeof (err as BodyParserError).status === "number" && (err as BodyParserError).expose;
 
-export const status400 = (res: Response, error: string, user: IUser, context: string) => {
-    console.warn(`[${context}] 400: ${error}`);
-    resCookie(res, user).status(400).json({error});
-};
+// The last middleware: sends every error as JSON. Details of unexpected errors are only shown in development.
+export const errorHandler = (err: unknown, req: Request, res: Response, next: NextFunction) => {
+    if (res.headersSent) return next(err);
 
-export const status403 = (res: Response, error: string, user: IUser, context: string) => {
-    console.warn(`[${context}] 403: ${error}`);
-    resCookie(res, user).status(403).json({error});
+    const path = req.originalUrl.split("?")[0];
+
+    if (err instanceof HttpError) {
+        if (err.status !== 401) console.warn(`${req.method} ${path} ${err.status}: ${err.message}`);
+        res.status(err.status).json({error: err.message, ...err.details});
+    } else if (err instanceof mongoose.Error.CastError) {
+        // A request value that can't be converted to the field's type, such as an id that is not an ObjectId.
+        const error = `Invalid ${err.path}`;
+        console.warn(`${req.method} ${path} 400: ${error}`);
+        res.status(400).json({error});
+    } else if (isBodyParserError(err)) {
+        res.status(err.status).json({error: err.message});
+    } else {
+        console.error(`${req.method} ${path} failed:`, err);
+        const message = IS_DEV && err instanceof Error ? err.message : "Internal server error";
+        res.status(500).json({error: message});
+    }
 };

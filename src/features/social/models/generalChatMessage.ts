@@ -1,48 +1,18 @@
-import mongoose, {Schema, Document} from "mongoose";
+import {HydratedDocumentFromSchema, InferSchemaType, Schema, model} from "mongoose";
 
-export interface IGeneralChatMessage extends Document {
-    _id: mongoose.Types.ObjectId;
-    user_id: mongoose.Types.ObjectId;
-    user_name: string;
-    isAdmin: boolean;
-    avatar: string;
-
-    message: string;
-
-    created: Date;
-    updated: Date;
-}
-
-const GeneralChatMessageSchema: Schema = new Schema(
+const generalChatMessageSchema = new Schema(
     {
-        user_id: {
-            type: Schema.Types.ObjectId,
-            required: true
-        },
-        isAdmin: {
-            type: Boolean,
-            required: true
-        },
-        user_name: {
-            type: String,
-            required: true
-        },
-        avatar: {
-            type: String,
-        },
+        user_id: {type: Schema.Types.ObjectId, required: true},
+        isAdmin: {type: Boolean, required: true},
+        user_name: {type: String, required: true},
+        avatar: {type: String},
 
-        message: {
-            type: String,
-            required: true
-        },
-
+        message: {type: String, required: true},
     },
-    {
-        timestamps: {
-            createdAt: 'created',
-            updatedAt: 'updated',
-        },
-    }
+    {timestamps: {createdAt: "created", updatedAt: "updated"} as const},
 );
 
-export default mongoose.model<IGeneralChatMessage>("GeneralChatMessage", GeneralChatMessageSchema, "chat_messages");
+export type GeneralChatMessage = InferSchemaType<typeof generalChatMessageSchema>;
+export type GeneralChatMessageDocument = HydratedDocumentFromSchema<typeof generalChatMessageSchema>;
+
+export default model("GeneralChatMessage", generalChatMessageSchema, "chat_messages");

@@ -1,71 +1,51 @@
 import {Request, Response} from "express";
-import User, {IUser} from "../../auth/models/user";
-import {status500} from "../../../shared/errors";
-import {resCookie} from "../../../shared/cookies";
-import {asString, containsRegExp} from "../../../shared/request";
+import User from "../../auth/models/user";
+import {authUser, tokenFields} from "../../auth/helpers/authenticate";
+import {minMax} from "../../../shared/minMax";
+import {containsRegExp, numberOr, pageWithinTotal, parsePagination, parseSort, withTieBreaker} from "../../../shared/request";
 
-export const getUsers = async (req: Request, res: Response, user: IUser) => {
-    const {page, pageCount, min, max} = req.query;
-    const findF: any = {
-        isDeleted: {$ne: true}
-    }
+export const PUBLIC_USER_FIELDS = "_id email isAdmin name verified avatar publicCardPacksCount created updated";
+
+export const getUsers = async (req: Request, res: Response) => {
+    const user = authUser(res);
+    const {page: requestedPage, pageCount} = parsePagination(req.query, 50);
+    // Without sortUsers the list is sorted by "updated", oldest first.
+    const sort = parseSort(req.query.sortUsers) || {field: "updated", direction: 1};
+
+    const baseFilter: Record<string, unknown> = {isDeleted: {$ne: true}};
     // Only admins may include blocked users.
-    if (!(req.query.block && user.isAdmin)) {
-        findF.isBlocked = {$ne: true}
-    }
+    if (!(req.query.block && user.isAdmin)) baseFilter.isBlocked = {$ne: true};
 
-    let pageF = page && +page || 1;
-    const pageCountF = Math.min(pageCount && +pageCount || 4, 50);
-    const sortUsersF = asString(req.query.sortUsers); // e.g. "0updated": "0" descending, "1" ascending
+    const {min: minPublicCardPacksCount, max: maxPublicCardPacksCount} =
+        await minMax(User, baseFilter, "publicCardPacksCount");
 
-    User.findOne(findF)
-        .sort({publicCardPacksCount: 1})
-        .exec()
-        .then((userMin: IUser | null) => {
-            const minF = userMin ? userMin.publicCardPacksCount : 0;
+    const filter = {
+        name: containsRegExp(req.query.userName),
+        publicCardPacksCount: {
+            $gte: numberOr(req.query.min, minPublicCardPacksCount),
+            $lte: numberOr(req.query.max, maxPublicCardPacksCount),
+        },
+        ...baseFilter,
+    };
 
-            User.findOne(findF)
-                .sort({publicCardPacksCount: -1}).exec()
-                .then((userMax: IUser | null) => {
-                    const maxF = userMax ? userMax.publicCardPacksCount : minF;
+    const usersTotalCount = await User.countDocuments(filter).exec();
+    const page = pageWithinTotal(requestedPage, pageCount, usersTotalCount);
 
-                    const sortName: any = sortUsersF && sortUsersF.length > 2 ? sortUsersF.slice(1) : 'updated';
-                    const direction = sortName ? (sortUsersF[0] === '0' ? -1 : 1) : -1;
+    const users = await User.find(filter)
+        .sort(withTieBreaker({[sort.field]: sort.direction}))
+        .skip(pageCount * (page - 1))
+        .limit(pageCount)
+        .select(PUBLIC_USER_FIELDS)
+        .lean()
+        .exec();
 
-                    const findBase = {
-                        name: containsRegExp(req.query.userName),
-                        publicCardPacksCount: {$gte: min && +min || minF, $lte: max && +max || maxF},
-                        ...findF,
-                    };
-
-                    User.find(findBase)
-                        .sort({[sortName]: direction})
-                        .skip(pageCountF * (pageF - 1))
-                        .limit(pageCountF)
-                        .lean()
-                        .select('_id email isAdmin name verified avatar publicCardPacksCount created updated')
-                        .exec()
-                        .then(users => {
-
-                            User.count(findBase)
-                                .exec()
-                                .then(usersTotalCount => {
-                                    if (pageCountF * (pageF - 1) > usersTotalCount) pageF = 1;
-
-                                    resCookie(res, user).status(200)
-                                        .json({
-                                            users,
-                                            page: pageF, pageCount: pageCountF, usersTotalCount,
-                                            minPublicCardPacksCount: minF, maxPublicCardPacksCount: maxF,
-                                            token: user.token,
-                                            tokenDeathTime: user.tokenDeathTime,
-                                        })
-                                })
-                                .catch(e => status500(res, e, user, 'getUsers/User.count'))
-                        })
-                        .catch(e => status500(res, e, user, 'getUsers/User.find'))
-                })
-                .catch(e => status500(res, e, user, 'getUsers/User.findOne/max'))
-        })
-        .catch(e => status500(res, e, user, 'getUsers/User.findOne/min'))
+    res.status(200).json({
+        users,
+        page,
+        pageCount,
+        usersTotalCount,
+        minPublicCardPacksCount,
+        maxPublicCardPacksCount,
+        ...tokenFields(user),
+    });
 };

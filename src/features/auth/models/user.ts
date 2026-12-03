@@ -1,120 +1,45 @@
-import mongoose, {Schema, Document} from "mongoose";
+import {HydratedDocumentFromSchema, InferSchemaType, Schema, model} from "mongoose";
 
-export interface IUser extends Document {
-    _id: mongoose.Types.ObjectId;
-    email: string;
-    password: string;
-    rememberMe: boolean;
-    isAdmin: boolean;
-
-    name: string;
-    verified: boolean;
-    avatar?: string;
-    publicCardPacksCount: number;
-
-    token?: string;
-    tokenDeathTime?: number;
-    resetPasswordToken?: string;
-    resetPasswordTokenDeathTime?: number;
-
-    isDeleted?: boolean
-    deleteTime?: number
-
-    isBlocked?: boolean
-    blockTime?: number
-    blockUserId?: string
-    blockReason?: string
-
-    created: Date;
-    updated: Date;
-}
-
-const UserSchema: Schema = new Schema(
+const userSchema = new Schema(
     {
-        email: {
-            type: String,
-            required: true,
-            unique: true
-        },
-        password: {
-            type: String,
-            required: true
-        },
-        rememberMe: {
-            type: Boolean,
-            required: true
-        },
-        isAdmin: {
-            type: Boolean,
-            required: true
-        },
-        name: {
-            type: String,
-            required: true
-        },
-        verified: {
-            type: Boolean,
-            required: true
-        },
-        avatar: {
-            type: String,
-        },
-        publicCardPacksCount: {
-            type: Number,
-            required: true
-        },
+        email: {type: String, required: true, unique: true},
+        password: {type: String, required: true},
+        rememberMe: {type: Boolean, required: true},
+        isAdmin: {type: Boolean, required: true},
 
-        token: {
-            type: String,
-            index: true,
-        },
-        tokenDeathTime: {
-            type: Number,
-        },
-        resetPasswordToken: {
-            type: String,
-            index: true,
-        },
-        resetPasswordTokenDeathTime: {
-            type: Number,
-        },
-        isDeleted: {
-            type: Boolean,
-        },
-        deleteTime: {
-            type: Number,
-        },
-        isBlocked: {
-            type: Boolean,
-        },
-        blockTime: {
-            type: Number,
-        },
-        blockUserId: {
-            type: String,
-        },
-        blockReason: {
-            type: String,
-        },
+        name: {type: String, required: true},
+        verified: {type: Boolean, required: true},
+        avatar: {type: String},
+        publicCardPacksCount: {type: Number, required: true},
 
+        token: {type: String, index: true},
+        tokenDeathTime: {type: Number},
+        resetPasswordToken: {type: String, index: true},
+        resetPasswordTokenDeathTime: {type: Number},
+
+        isDeleted: {type: Boolean},
+        deleteTime: {type: Number},
+
+        isBlocked: {type: Boolean},
+        blockTime: {type: Number},
+        blockUserId: {type: String},
+        blockReason: {type: String},
     },
-    {
-        timestamps: {
-            createdAt: "created",
-            updatedAt: "updated",
-        },
-    }
+    {timestamps: {createdAt: "created", updatedAt: "updated"} as const},
 );
+
+export type User = InferSchemaType<typeof userSchema>;
+export type UserDocument = HydratedDocumentFromSchema<typeof userSchema>;
 
 const PRIVATE_FIELDS = ["password", "resetPasswordToken", "resetPasswordTokenDeathTime"] as const;
 
 // Returns a plain copy of the user without the password and the password reset token.
-export const toPublicUser = (user: IUser | Record<string, any>) => {
-    const plain: Record<string, any> = typeof (user as IUser).toObject === "function"
-        ? (user as IUser).toObject()
+export const toPublicUser = (user: UserDocument | Record<string, unknown>) => {
+    const plain: Record<string, unknown> = typeof user.toObject === "function"
+        ? (user as UserDocument).toObject()
         : {...user};
     PRIVATE_FIELDS.forEach(field => delete plain[field]);
     return plain;
 };
 
-export default mongoose.model<IUser>("User", UserSchema, "users");
+export default model("User", userSchema, "users");

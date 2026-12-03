@@ -1,7 +1,7 @@
 import {Request, Response} from "express";
-import {IUser, toPublicUser} from "../models/user";
-import {resCookie} from "../../../shared/cookies";
+import {toPublicUser} from "../models/user";
+import {authUser} from "../helpers/authenticate";
 
-export const getMe = async (req: Request, res: Response, user: IUser) => {
-    resCookie(res, user).status(200).json(toPublicUser(user));
+export const getMe = async (req: Request, res: Response) => {
+    res.status(200).json(toPublicUser(authUser(res)));
 };

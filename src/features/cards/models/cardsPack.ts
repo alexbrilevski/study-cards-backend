@@ -1,94 +1,34 @@
-import mongoose, {Schema, Document} from "mongoose";
+import {HydratedDocumentFromSchema, InferSchemaType, Schema, model} from "mongoose";
 
-export interface ICardsPack extends Document {
-    _id: mongoose.Types.ObjectId;
-    user_id: mongoose.Types.ObjectId;
-    user_name: string;
-    private: boolean;
-
-    name: string;
-    path: string;
-    grade: number;
-    shots: number;
-
-    cardsCount: number; // computed by the server
-    deckCover: string;
-
-    type: string;
-    rating: number;
-    more_id: mongoose.Types.ObjectId;
-
-    isDeleted?: boolean
-    isBlocked?: boolean
-
-    created: Date;
-    updated: Date;
-}
-
-const CardsPack: Schema = new Schema(
+const cardsPackSchema = new Schema(
     {
-        user_id: {
-            type: Schema.Types.ObjectId,
-            required: true
-        },
-        user_name: {
-            type: String,
-            required: true
-        },
-        name: {
-            type: String,
-            required: true
-        },
-        private: {
-            type: Boolean,
-            required: true
-        },
+        user_id: {type: Schema.Types.ObjectId, required: true},
+        user_name: {type: String, required: true},
+        name: {type: String, required: true},
+        private: {type: Boolean, required: true},
 
-        path: {
-            type: String,
-            required: true
-        },
-        grade: {
-            type: Number,
-            required: true
-        },
-        shots: {
-            type: Number,
-            required: true
-        },
-        cardsCount: {
-            type: Number,
-            required: true
-        },
-        deckCover: {
-            type: String,
-        },
+        path: {type: String, required: true},
+        grade: {type: Number, required: true},
+        shots: {type: Number, required: true},
+        cardsCount: {type: Number, required: true}, // kept in sync when cards are added or deleted
+        deckCover: {type: String},
 
-        type: {
-            type: String,
-            required: true
-        },
-        rating: {
-            type: Number,
-            required: true
-        },
-        more_id: {
-            type: Schema.Types.ObjectId,
-        },
-        isDeleted: {
-            type: Boolean,
-        },
-        isBlocked: {
-            type: Boolean,
-        },
+        type: {type: String, required: true},
+        rating: {type: Number, required: true},
+        more_id: {type: Schema.Types.ObjectId},
 
+        isDeleted: {type: Boolean},
+        isBlocked: {type: Boolean},
     },
-    {
-        timestamps: {
-            createdAt: "created",
-            updatedAt: "updated",
-        },
-    }
+    {timestamps: {createdAt: "created", updatedAt: "updated"} as const},
 );
 
-export default mongoose.model<ICardsPack>("CardsPack", CardsPack, "packs");
+// A user's packs, and the count of their public packs.
+cardsPackSchema.index({user_id: 1, private: 1});
+// The default pack list order (newest first, then by _id for equal times).
+cardsPackSchema.index({updated: -1, _id: -1});
+
+export type CardsPack = InferSchemaType<typeof cardsPackSchema>;
+export type CardsPackDocument = HydratedDocumentFromSchema<typeof cardsPackSchema>;
+
+export default model("CardsPack", cardsPackSchema, "packs");

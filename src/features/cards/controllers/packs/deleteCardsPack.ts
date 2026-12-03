@@ -1,66 +1,32 @@
 import {Request, Response} from "express";
-import User, {IUser} from "../../../auth/models/user";
-import CardsPack, {ICardsPack} from "../../models/cardsPack";
-import {status400, status500} from "../../../../shared/errors";
-import {resCookie} from "../../../../shared/cookies";
+import CardsPack from "../../models/cardsPack";
+import {updatePublicCardPacksCount} from "../../helpers/publicCardPacksCount";
 import Card from "../../models/card";
 import Grade from "../../models/grade";
+import {authUser, tokenFields} from "../../../auth/helpers/authenticate";
+import {badRequest} from "../../../../shared/errors";
 import {asString} from "../../../../shared/request";
 
-export const deleteCardsPack = async (req: Request, res: Response, user: IUser) => {
+export const deleteCardsPack = async (req: Request, res: Response) => {
+    const user = authUser(res);
     const id = asString(req.query.id);
 
-    if (!id) status400(res, "No cardsPack id", user, "deleteCardsPack");
+    if (!id) throw badRequest("No cardsPack id");
 
-    else CardsPack.findById(id)
-        .exec()
-        .then((cardsPackF: ICardsPack | null) => {
-            if (!cardsPackF) status400(res, "CardsPack not found", user,
-                "deleteCardsPack/CardsPack.findById");
+    const pack = await CardsPack.findById(id).exec();
+    if (!pack) throw badRequest("CardsPack not found");
+    if (!pack.user_id.equals(user._id)) throw badRequest("Not your cardsPack");
 
-            else if (!cardsPackF.user_id.equals(user._id))
-                status400(res, "Not your cardsPack", user, "deleteCardsPack");
+    const deletedCardsPack = await CardsPack.findByIdAndDelete(id).exec();
+    if (!deletedCardsPack) throw badRequest("CardsPack not found");
 
-            else CardsPack.findByIdAndDelete(id)
-                    .exec()
-                    .then((cardsPack: ICardsPack | null) => {
-                        if (!cardsPack) status400(res, "CardsPack not found", user,
-                            "deleteCardsPack/CardsPack.findByIdAndDelete");
+    // Remove the pack contents so no orphaned cards or grades are left.
+    await Promise.all([
+        Card.deleteMany({cardsPack_id: deletedCardsPack._id}).exec(),
+        Grade.deleteMany({cardsPack_id: deletedCardsPack._id}).exec(),
+    ]);
 
-                        else {
-                            // Remove the pack contents so no orphaned cards or grades are left.
-                            Promise.all([
-                                Card.deleteMany({cardsPack_id: cardsPack._id}).exec(),
-                                Grade.deleteMany({cardsPack_id: cardsPack._id}).exec(),
-                            ]).catch(e => console.error("[deleteCardsPack] cleanup failed", e));
+    await updatePublicCardPacksCount(user._id);
 
-                            CardsPack.count({user_id: user._id, private: false})
-                                .exec()
-                                .then(cardPacksTotalCount => {
-
-                                    User.findByIdAndUpdate(
-                                        user._id,
-                                        {publicCardPacksCount: cardPacksTotalCount},
-                                        {new: true}
-                                    )
-                                        .exec()
-                                        .then((updatedUser: IUser | null) => {
-                                            if (!updatedUser)
-                                                status400(res, "Not updated", user, "deleteCardsPack");
-
-                                            else resCookie(res, user).status(200).json({
-                                                deletedCardsPack: cardsPack,
-                                                token: user.token,
-                                                tokenDeathTime: user.tokenDeathTime,
-                                            })
-                                        })
-                                        .catch(e =>
-                                            status500(res, e, user, "deleteCardsPack/User.findByIdAndUpdate"));
-                                })
-                                .catch(e => status500(res, e, user, "deleteCardsPack/CardsPack.count"));
-                        }
-                    })
-                    .catch(e => status500(res, e, user, "deleteCardsPack/CardsPack.findByIdAndDelete"));
-        })
-        .catch(e => status500(res, e, user, "deleteCardsPack/CardsPack.findById"));
+    res.status(200).json({deletedCardsPack, ...tokenFields(user)});
 };
