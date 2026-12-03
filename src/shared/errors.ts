@@ -1,4 +1,5 @@
 import {NextFunction, Request, Response} from "express";
+import mongoose from "mongoose";
 import {IS_DEV} from "../config";
 
 // An error with an HTTP status, sent to the client as {error: message, ...details}.
@@ -31,6 +32,11 @@ export const errorHandler = (err: unknown, req: Request, res: Response, next: Ne
     if (err instanceof HttpError) {
         if (err.status !== 401) console.warn(`${req.method} ${path} ${err.status}: ${err.message}`);
         res.status(err.status).json({error: err.message, ...err.details});
+    } else if (err instanceof mongoose.Error.CastError) {
+        // A request value that can't be converted to the field's type, such as an id that is not an ObjectId.
+        const error = `Invalid ${err.path}`;
+        console.warn(`${req.method} ${path} 400: ${error}`);
+        res.status(400).json({error});
     } else if (isBodyParserError(err)) {
         res.status(err.status).json({error: err.message});
     } else {

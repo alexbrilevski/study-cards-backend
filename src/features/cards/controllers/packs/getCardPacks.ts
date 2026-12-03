@@ -2,6 +2,7 @@ import {Request, Response} from "express";
 import mongoose from "mongoose";
 import CardsPack from "../../models/cardsPack";
 import {authUser, tokenFields} from "../../../auth/helpers/authenticate";
+import {badRequest} from "../../../../shared/errors";
 import {minMax} from "../../../../shared/minMax";
 import {asString, containsRegExp, numberOr, pageWithinTotal, parsePagination, parseSort, withTieBreaker} from "../../../../shared/request";
 
@@ -10,6 +11,7 @@ export const getCardPacks = async (req: Request, res: Response) => {
     const {page: requestedPage, pageCount} = parsePagination(req.query, 50);
     const sort = parseSort(req.query.sortPacks);
     const user_id = asString(req.query.user_id);
+    if (user_id && !mongoose.Types.ObjectId.isValid(user_id)) throw badRequest("Invalid user_id");
 
     const baseFilter: Record<string, unknown> = {isDeleted: {$ne: true}};
     // Only admins may include blocked packs.

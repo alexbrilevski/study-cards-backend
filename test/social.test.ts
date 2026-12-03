@@ -1,4 +1,5 @@
-import {afterAll, beforeAll, beforeEach, describe, expect, it} from "vitest";
+import {afterAll, beforeAll, beforeEach, describe, expect, it, vi} from "vitest";
+import Card from "../src/features/cards/models/card";
 import {API, connectDb, cookie, disconnectDb, ids, keys, resetDb, startServer, tokens} from "./helpers";
 
 const USER_LIST_FIELDS = [
@@ -127,10 +128,35 @@ describe("other routes", () => {
         expect(invalidJson.status).toBe(400);
         expect(typeof invalidJson.body.error).toBe("string");
 
-        // An invalid ObjectId makes mongoose throw: the details are logged, not sent.
-        const serverError = await api().delete(`${API}/cards/card?id=not-an-id`).set(cookie(tokens.alice));
+        // Unexpected errors are logged; the details are not sent.
+        const spy = vi.spyOn(Card, "findById").mockImplementationOnce(() => {
+            throw new Error("database is down");
+        });
+        const serverError = await api().delete(`${API}/cards/card?id=${ids.aliceCard1}`).set(cookie(tokens.alice));
+        spy.mockRestore();
         expect(serverError.status).toBe(500);
         expect(serverError.body).toEqual({error: "Internal server error"});
+    });
+
+    it("returns 400 for ids that are not valid ObjectIds", async () => {
+        const requests = [
+            api().delete(`${API}/cards/card?id=abc`),
+            api().delete(`${API}/cards/pack?id=abc`),
+            api().put(`${API}/cards/card`).send({card: {_id: "abc", question: "Q"}}),
+            api().put(`${API}/cards/pack`).send({cardsPack: {_id: "abc", name: "x"}}),
+            api().post(`${API}/cards/card`).send({card: {cardsPack_id: "abc"}}),
+            api().put(`${API}/cards/grade`).send({card_id: "abc", grade: 3}),
+            api().get(`${API}/social/user?id=abc`),
+        ];
+        for (const request of requests) {
+            const res = await request.set(cookie(tokens.alice));
+            expect(res.status).toBe(400);
+            expect(res.body).toEqual({error: "Invalid _id"});
+        }
+
+        const packs = await api().get(`${API}/cards/pack?user_id=abc`).set(cookie(tokens.alice));
+        expect(packs.status).toBe(400);
+        expect(packs.body).toEqual({error: "Invalid user_id"});
     });
 
     it("refreshes the session cookie on error responses of authenticated requests", async () => {
