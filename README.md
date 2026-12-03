@@ -3,14 +3,14 @@
 REST API and real-time chat server for the Study Cards flashcards app: users, card packs, cards,
 per-user grades (spaced repetition), user profiles, and a general chat.
 
-Built with Node.js, Express, MongoDB (Mongoose) and Socket.IO, written in TypeScript.
+Built with Node.js, Express 5, MongoDB (Mongoose 9) and Socket.IO 4, written in TypeScript.
 The frontend lives in a separate repository (`study-cards-react-ts`).
 
 ## Requirements
 
-- Node.js 20.6 or newer
+- Node.js 22 or newer
 - Yarn 4 (`corepack enable` installs the version pinned in `package.json`)
-- MongoDB (a local Docker container works well, see below)
+- MongoDB 5.0 or newer (a local Docker container works well, see below)
 
 ## Getting started
 
@@ -24,6 +24,18 @@ yarn start:local               # loads .env.local
 The API is served at `http://localhost:7542/2.0`.
 
 During development, run `yarn watch` in a second terminal to recompile on changes, and restart `yarn start:local`.
+
+## Tests
+
+```bash
+yarn test          # run all tests once
+yarn test:watch    # rerun tests on changes
+yarn typecheck     # type-check without building
+```
+
+The integration tests in `test/` call the API and the chat over HTTP and WebSocket against an in-memory MongoDB
+([mongodb-memory-server](https://github.com/typegoose/mongodb-memory-server)), so no database needs to be running.
+The first run downloads a MongoDB binary.
 
 ## Configuration
 
@@ -105,6 +117,7 @@ All endpoints are prefixed with `/2.0`. Authenticated endpoints read the session
 
 Sort parameters are a direction digit followed by a field name: `0` for descending, `1` for ascending.
 Exception: `sortCards` by `grade` is inverted (`0grade` sorts ascending), kept for frontend compatibility.
+Items with equal values are ordered by `_id`, so pagination never repeats or skips an item.
 All card endpoints require authentication.
 
 ### Social (`/social`)
@@ -122,10 +135,12 @@ All social endpoints require authentication.
 
 `/ping?frontTime=<ms>` returns the server time and the difference from the client time.
 
-### Real-time chat (Socket.IO v2)
+### Real-time chat (Socket.IO v4)
 
-Connect to the server root with credentials, so the `token` cookie is sent, or pass the token in the `token` query parameter.
-Connections without a valid session are rejected. The history is kept in memory (latest 100 messages).
+Connect with a Socket.IO v4 client to the server root, for example `io(url, {withCredentials: true})` so the `token`
+cookie is sent, or pass the token with `io(url, {auth: {token}})` or in the `token` query parameter.
+Connections without a valid session, or from an origin not allowed by `CORS_ORIGINS`, are rejected.
+The history is kept in memory (latest 100 messages). Socket.IO v2 clients can't connect.
 
 | Direction | Event | Payload |
 |---|---|---|

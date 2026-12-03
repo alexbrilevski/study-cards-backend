@@ -19,6 +19,11 @@ export const appUse = (app: Express) => {
 
     app.use(express.json({limit: "1mb"}));
     app.use(express.urlencoded({limit: "1mb", extended: false}));
+    // Express 5 leaves req.body undefined when the request has no parsable body; handlers expect an object.
+    app.use((req: Request, res: Response, next: NextFunction) => {
+        if (req.body === undefined) req.body = {};
+        next();
+    });
 
     // Logs method, path, status and duration. Bodies, query strings and cookies are not logged
     // because they contain passwords and tokens.

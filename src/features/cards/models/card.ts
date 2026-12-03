@@ -1,92 +1,30 @@
-import mongoose, {Schema, Document} from "mongoose";
+import {HydratedDocumentFromSchema, InferSchemaType, Schema, model} from "mongoose";
 
-export interface ICard extends Document {
-    _id: mongoose.Types.ObjectId;
-    cardsPack_id: mongoose.Types.ObjectId;
-    user_id: mongoose.Types.ObjectId;
-
-    question: string;
-    answer: string;
-    grade: number;
-    shots: number;
-
-    questionImg: string;
-    answerImg: string;
-    answerVideo: string;
-    questionVideo: string;
-
-    comments: string;
-
-    type: string;
-    rating: number;
-    more_id: mongoose.Types.ObjectId;
-
-    created: Date;
-    updated: Date;
-}
-
-const Card: Schema = new Schema(
+const cardSchema = new Schema(
     {
-        cardsPack_id: {
-            type: Schema.Types.ObjectId,
-            required: true,
-            index: true
-        },
-        user_id: {
-            type: Schema.Types.ObjectId,
-            required: true
-        },
-        question: {
-            type: String,
-            required: true
-        },
-        answer: {
-            type: String,
-            required: true
-        },
-        grade: {
-            type: Number,
-            required: true
-        },
-        shots: {
-            type: Number,
-            required: true
-        },
-        questionImg: {
-            type: String,
-        },
-        answerImg: {
-            type: String,
-        },
-        answerVideo: {
-            type: String,
-        },
-        questionVideo: {
-            type: String,
-        },
-        comments: {
-            type: String,
-        },
+        cardsPack_id: {type: Schema.Types.ObjectId, required: true, index: true},
+        user_id: {type: Schema.Types.ObjectId, required: true},
 
+        question: {type: String, required: true},
+        answer: {type: String, required: true},
+        grade: {type: Number, required: true},
+        shots: {type: Number, required: true},
 
-        type: {
-            type: String,
-        },
-        rating: {
-            type: Number,
-            required: true
-        },
-        more_id: {
-            type: Schema.Types.ObjectId,
-        }
+        questionImg: {type: String},
+        answerImg: {type: String},
+        answerVideo: {type: String},
+        questionVideo: {type: String},
 
+        comments: {type: String},
+
+        type: {type: String},
+        rating: {type: Number, required: true},
+        more_id: {type: Schema.Types.ObjectId},
     },
-    {
-        timestamps: {
-            createdAt: "created",
-            updatedAt: "updated",
-        },
-    }
+    {timestamps: {createdAt: "created", updatedAt: "updated"} as const},
 );
 
-export default mongoose.model<ICard>("Card", Card, "cards");
+export type Card = InferSchemaType<typeof cardSchema>;
+export type CardDocument = HydratedDocumentFromSchema<typeof cardSchema>;
+
+export default model("Card", cardSchema, "cards");

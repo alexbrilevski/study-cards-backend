@@ -1,10 +1,10 @@
 {
   "name": "study-cards-backend",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "REST API and chat server for the Study Cards flashcards app",
   "engines": {
-    "node": ">=20.6"
+    "node": ">=22"
   },
   "scripts": {
     "start": "node dist/index.js",
@@ -12,27 +12,33 @@
     "build": "tsc",
     "watch": "tsc -w",
     "typecheck": "tsc --noEmit",
-    "clean": "node -e \"require('fs').rmSync('dist', {recursive: true, force: true})\""
+    "clean": "node -e \"require('fs').rmSync('dist', {recursive: true, force: true})\"",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
-    "bcrypt": "^4.0.1",
-    "cookie-parser": "^1.4.5",
-    "cors": "^2.8.5",
-    "express": "^4.17.1",
-    "mongoose": "^5.9.4",
-    "nodemailer": "^6.4.6",
-    "socket.io": "^2.3.0"
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.1",
+    "nodemailer": "^10.6.2",
+    "socket.io": "^4.8.4"
   },
   "devDependencies": {
-    "@types/bcrypt": "^3.0.0",
-    "@types/cookie-parser": "^1.4.2",
-    "@types/cors": "^2.8.6",
-    "@types/express": "^4.17.3",
-    "@types/mongoose": "^5.7.4",
-    "@types/node": "^13.9.0",
-    "@types/nodemailer": "^6.4.0",
-    "@types/socket.io": "^2.1.11",
-    "typescript": "^3.8.3"
+    "@types/bcrypt": "^6.0.0",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.7",
+    "@types/nodemailer": "^8.0.2",
+    "@types/supertest": "^7.2.1",
+    "mongodb-memory-server": "^11.4.0",
+    "socket.io-client": "^4.8.4",
+    "supertest": "^7.3.2",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   },
   "packageManager": "yarn@4.17.1",
   "dependenciesMeta": {

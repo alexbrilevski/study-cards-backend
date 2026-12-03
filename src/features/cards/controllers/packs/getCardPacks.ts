@@ -1,64 +1,53 @@
 import {Request, Response} from "express";
-import {IUser} from "../../../auth/models/user";
-import CardsPack, {ICardsPack} from "../../models/cardsPack";
-import {status500} from "../../../../shared/errors";
-import {resCookie} from "../../../../shared/cookies";
-import {asString, containsRegExp} from "../../../../shared/request";
+import mongoose from "mongoose";
+import CardsPack from "../../models/cardsPack";
+import {authUser, tokenFields} from "../../../auth/helpers/authenticate";
+import {badRequest} from "../../../../shared/errors";
+import {minMax} from "../../../../shared/minMax";
+import {asString, containsRegExp, numberOr, pageWithinTotal, parsePagination, parseSort, withTieBreaker} from "../../../../shared/request";
 
-export const getCardPacks = async (req: Request, res: Response, user: IUser) => {
-    const {page, pageCount, min, max} = req.query;
+export const getCardPacks = async (req: Request, res: Response) => {
+    const user = authUser(res);
+    const {page: requestedPage, pageCount} = parsePagination(req.query, 50);
+    const sort = parseSort(req.query.sortPacks);
+    const user_id = asString(req.query.user_id);
+    if (user_id && !mongoose.Types.ObjectId.isValid(user_id)) throw badRequest("Invalid user_id");
 
-    const baseFilter: Record<string, any> = {isDeleted: {$ne: true}};
+    const baseFilter: Record<string, unknown> = {isDeleted: {$ne: true}};
     // Only admins may include blocked packs.
     if (!(req.query.block && user.isAdmin)) baseFilter.isBlocked = {$ne: true};
 
-    let pageF = page && +page || 1;
-    const pageCountF = Math.min(pageCount && +pageCount || 4, 50);
-    const sortPacksF = asString(req.query.sortPacks); // e.g. "0updated": "0" descending, "1" ascending
-    const user_idF = asString(req.query.user_id);
+    const scopeFilter = user_id ? {user_id: new mongoose.Types.ObjectId(user_id), ...baseFilter} : baseFilter;
 
-    const userFilter = user_idF ? {user_id: user_idF, ...baseFilter} : baseFilter;
+    // Card count range of the packs in the current scope, used as the default min/max filter.
+    const {min: minCardsCount, max: maxCardsCount} = await minMax(CardsPack, scopeFilter, "cardsCount");
 
-    try {
-        // Card count range of the packs in the current scope, used as the default min/max filter.
-        const packMin: ICardsPack | null = await CardsPack.findOne(userFilter).sort({cardsCount: 1}).exec();
-        const minF = packMin ? packMin.cardsCount : 0;
-        const packMax: ICardsPack | null = await CardsPack.findOne(userFilter).sort({cardsCount: -1}).exec();
-        const maxF = packMax ? packMax.cardsCount : minF;
+    const isOwnPacks = !!user_id && user._id.equals(user_id);
+    const filter = {
+        ...(user_id ? {user_id} : {}),
+        name: containsRegExp(req.query.packName),
+        cardsCount: {$gte: numberOr(req.query.min, minCardsCount), $lte: numberOr(req.query.max, maxCardsCount)},
+        ...(isOwnPacks ? {} : {private: false}),
+        ...baseFilter,
+    };
 
-        const sortName = sortPacksF.length > 2 ? sortPacksF.slice(1) : "";
-        const sort = sortName ? {[sortName]: sortPacksF[0] === "0" ? -1 : 1} : {updated: -1};
+    const cardPacksTotalCount = await CardsPack.countDocuments(filter).exec();
+    const page = pageWithinTotal(requestedPage, pageCount, cardPacksTotalCount);
 
-        const isOwnPacks = !!user_idF && user._id.equals(user_idF);
-        const filter = {
-            ...(user_idF ? {user_id: user_idF} : {}),
-            name: containsRegExp(req.query.packName),
-            cardsCount: {$gte: min && +min || minF, $lte: max && +max || maxF},
-            ...(isOwnPacks ? {} : {private: false}),
-            ...baseFilter,
-        };
+    const cardPacks = await CardsPack.find(filter)
+        .sort(withTieBreaker(sort ? {[sort.field]: sort.direction} : {updated: -1}))
+        .skip(pageCount * (page - 1))
+        .limit(pageCount)
+        .lean()
+        .exec();
 
-        const cardPacksTotalCount = await CardsPack.countDocuments(filter).exec();
-        if (pageCountF * (pageF - 1) > cardPacksTotalCount) pageF = 1;
-
-        const cardPacks = await CardsPack.find(filter)
-            .sort(sort)
-            .skip(pageCountF * (pageF - 1))
-            .limit(pageCountF)
-            .lean()
-            .exec();
-
-        resCookie(res, user).status(200).json({
-            cardPacks,
-            page: pageF,
-            pageCount: pageCountF,
-            cardPacksTotalCount,
-            minCardsCount: minF,
-            maxCardsCount: maxF,
-            token: user.token,
-            tokenDeathTime: user.tokenDeathTime,
-        });
-    } catch (e) {
-        status500(res, e, user, "getCardPacks");
-    }
+    res.status(200).json({
+        cardPacks,
+        page,
+        pageCount,
+        cardPacksTotalCount,
+        minCardsCount,
+        maxCardsCount,
+        ...tokenFields(user),
+    });
 };

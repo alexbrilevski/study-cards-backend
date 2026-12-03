@@ -1,5 +1,5 @@
 import {Server, Socket} from "socket.io";
-import {findUserBySessionToken} from "../../auth/helpers/findUserByToken";
+import {findUserBySessionToken} from "../../auth/helpers/authenticate";
 import {asString} from "../../../shared/request";
 import {init} from "./init";
 import {clientMessageSent} from "./clientMessageSent";
@@ -36,9 +36,12 @@ const readCookie = (cookieHeader: string | undefined, name: string): string => {
     }
 };
 
-// Only logged-in users can connect. The token comes from the cookie or the `token` query parameter.
-export const authenticateSocket = (socket: Socket, next: (err?: any) => void) => {
-    const token = readCookie(socket.handshake.headers.cookie, "token") || asString(socket.handshake.query.token);
+// Only logged-in users can connect. The token comes from the cookie, the `auth.token` handshake field
+// (`io(url, {auth: {token}})`) or the `token` query parameter.
+export const authenticateSocket = (socket: Socket, next: (err?: Error) => void) => {
+    const token = readCookie(socket.handshake.headers.cookie, "token")
+        || asString(socket.handshake.auth && socket.handshake.auth.token)
+        || asString(socket.handshake.query.token);
 
     findUserBySessionToken(token)
         .then(user => {
