@@ -1,5 +1,6 @@
 import {Request, Response} from "express";
 import CardsPack from "../../models/cardsPack";
+import {updatePublicCardPacksCount} from "../../helpers/publicCardPacksCount";
 import {authUser, tokenFields} from "../../../auth/helpers/authenticate";
 import {badRequest} from "../../../../shared/errors";
 import {asString} from "../../../../shared/request";
@@ -34,6 +35,9 @@ export const updateCardsPack = async (req: Request, res: Response) => {
         {returnDocument: "after"},
     ).exec();
     if (!updatedCardsPack) throw badRequest("Not updated");
+
+    // Making a pack private or public changes the owner's count of public packs.
+    if (updatedCardsPack.private !== oldPack.private) await updatePublicCardPacksCount(user._id);
 
     res.status(200).json({updatedCardsPack, ...tokenFields(user)});
 };

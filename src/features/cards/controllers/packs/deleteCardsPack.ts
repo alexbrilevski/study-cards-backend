@@ -1,6 +1,6 @@
 import {Request, Response} from "express";
-import User from "../../../auth/models/user";
 import CardsPack from "../../models/cardsPack";
+import {updatePublicCardPacksCount} from "../../helpers/publicCardPacksCount";
 import Card from "../../models/card";
 import Grade from "../../models/grade";
 import {authUser, tokenFields} from "../../../auth/helpers/authenticate";
@@ -26,9 +26,7 @@ export const deleteCardsPack = async (req: Request, res: Response) => {
         Grade.deleteMany({cardsPack_id: deletedCardsPack._id}).exec(),
     ]);
 
-    const publicCardPacksCount = await CardsPack.countDocuments({user_id: user._id, private: false}).exec();
-    const updatedUser = await User.findByIdAndUpdate(user._id, {publicCardPacksCount}, {returnDocument: "after"}).exec();
-    if (!updatedUser) throw badRequest("Not updated");
+    await updatePublicCardPacksCount(user._id);
 
     res.status(200).json({deletedCardsPack, ...tokenFields(user)});
 };

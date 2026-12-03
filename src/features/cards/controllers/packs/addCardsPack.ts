@@ -1,6 +1,6 @@
 import {Request, Response} from "express";
-import User from "../../../auth/models/user";
 import CardsPack from "../../models/cardsPack";
+import {updatePublicCardPacksCount} from "../../helpers/publicCardPacksCount";
 import {authUser, tokenFields} from "../../../auth/helpers/authenticate";
 import {badRequest} from "../../../../shared/errors";
 
@@ -33,9 +33,7 @@ export const addCardsPack = async (req: Request, res: Response) => {
         more_id: user._id,
     });
 
-    const publicCardPacksCount = await CardsPack.countDocuments({user_id: user._id, private: false}).exec();
-    const updatedUser = await User.findByIdAndUpdate(user._id, {publicCardPacksCount}, {returnDocument: "after"}).exec();
-    if (!updatedUser) throw badRequest("Not updated");
+    await updatePublicCardPacksCount(user._id);
 
     res.status(201).json({newCardsPack, ...tokenFields(user)});
 };

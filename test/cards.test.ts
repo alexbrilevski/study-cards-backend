@@ -134,6 +134,22 @@ describe("PUT /cards/pack", () => {
         expect(res.body.updatedCardsPack).toMatchObject({name: "Renamed", private: true, cardsCount: 3});
     });
 
+    it("updates the owner's public packs count when the pack is made private or public", async () => {
+        const publicCount = async () => (await User.findById(ids.alice).lean().exec())!.publicCardPacksCount;
+        const put = (cardsPack: object) => api().put(`${API}/cards/pack`).set(cookie(tokens.alice))
+            .send({cardsPack: {_id: ids.alicePublicPack, ...cardsPack}});
+
+        await put({private: true});
+        expect(await publicCount()).toBe(0);
+
+        await put({private: false});
+        expect(await publicCount()).toBe(1);
+
+        await User.updateOne({_id: ids.alice}, {publicCardPacksCount: 7}).exec();
+        await put({name: "Renamed"});
+        expect(await publicCount()).toBe(7); // not recounted when privacy doesn't change
+    });
+
     it("rejects other users, unknown and missing ids", async () => {
         const put = (body: object, token = tokens.alice) => api().put(`${API}/cards/pack`).set(cookie(token)).send(body);
 
